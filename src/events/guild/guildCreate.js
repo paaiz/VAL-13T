@@ -1,9 +1,40 @@
 const Event = require("../../structures/Event");
-const { EmbedBuilder, WebhookClient } = require("discord.js");
+const { AuditLogEvent, EmbedBuilder, WebhookClient } = require("discord.js");
+const { setSystemSetting } = require("../../structures/database/Database");
 
 module.exports = class extends Event {
   async run(guild) {
     try {
+      let inviterUser = null;
+      try {
+        const auditLogs = await guild
+          .fetchAuditLogs({ type: AuditLogEvent.BotAdd, limit: 5 })
+          .catch(() => null);
+        const botAddEntry = auditLogs?.entries?.find(
+          (entry) => entry.target?.id === this.client.user.id,
+        );
+        if (botAddEntry?.executor) {
+          inviterUser = botAddEntry.executor;
+        }
+      } catch (_) {}
+
+      const ownerMember = await guild.fetchOwner().catch(() => null);
+      const ownerUser = ownerMember?.user || null;
+
+      setSystemSetting(
+        `guild_join:${guild.id}`,
+        JSON.stringify({
+          guildId: guild.id,
+          guildName: guild.name,
+          guildIcon: guild.iconURL() || null,
+          joinedAt: Date.now(),
+          inviterUserId: inviterUser?.id || null,
+          inviterUserTag: inviterUser?.tag || null,
+          ownerUserId: ownerUser?.id || guild.ownerId,
+          ownerUserTag: ownerUser?.tag || null,
+        }),
+      );
+
       if (!process.env.JOIN_WEBHOOK) return;
 
       const webhookClient = new WebhookClient({
@@ -23,10 +54,10 @@ module.exports = class extends Event {
           { name: "Guild Name", value: `${guild.name} (${guild.id})` },
           {
             name: "Guild Owner",
-            value: `[${(await guild.fetchOwner()).user.tag}] (${guild.ownerId})`,
+            value: ownerUser ? `[${ownerUser.tag}] (${guild.ownerId})` : `(${guild.ownerId})`,
             inline: true,
           },
-          { name: "Guild Members", value: `${guild.memberCount}`, inline: true }
+          { name: "Guild Members", value: `${guild.memberCount}`, inline: true },
         );
       webhookClient.send({ embeds: [embed] });
     } catch (err) {
