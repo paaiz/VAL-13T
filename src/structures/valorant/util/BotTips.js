@@ -1,4 +1,11 @@
-const { EmbedBuilder, MessageFlags } = require("discord.js");
+const {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  MessageFlags,
+} = require("discord.js");
+const { links } = require("../../../assets/json/config.json");
 
 const TIP_TRIGGER_CHANCE = 0.35;
 
@@ -66,6 +73,14 @@ const BOT_TIPS = [
     description:
       "**VAL-13T** never asks for or stores your Riot password! Your session is authenticated directly through Riot Games' official sign-in page.",
   },
+  {
+    type: "Tip",
+    command: "feedback",
+    title: "💬 Tip: Any Suggestions or Feedback?",
+    description:
+      "Have an idea for a new feature, found a bug, or want to share your thoughts? Use **/feedback** to send a message directly to the developer or join our Support Server below!",
+    showSupportButton: true,
+  },
 ];
 
 /**
@@ -87,8 +102,21 @@ async function maybeSendRandomTip(interaction, executedCommandName) {
       .setColor(0xff4655)
       .setDescription([`-# ${chosen.title}\n`, `-# ${chosen.description}`].join("\n"));
 
+    const components = [];
+    if (chosen.showSupportButton && links?.supportInvite) {
+      components.push(
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setStyle(ButtonStyle.Link)
+            .setLabel("Support Server")
+            .setURL(links.supportInvite),
+        ),
+      );
+    }
+
     await interaction.followUp({
       embeds: [embed],
+      components,
       flags: MessageFlags.Ephemeral,
     });
   } catch (_) {
