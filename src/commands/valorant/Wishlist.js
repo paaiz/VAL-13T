@@ -225,7 +225,7 @@ module.exports = class extends Command {
         list.forEach((item, idx) => {
           const skinMeta = index.find((s) => s.uuid === item.uuid);
           const vp = prices?.offers?.[item.uuid] ?? skinMeta?.price;
-          const priceLabel = vp ? ` — ${VP_EMOJI} **${vp.toLocaleString("en-US")}** VP` : "";
+          const priceLabel = vp ? ` - ${VP_EMOJI} **${vp.toLocaleString("en-US")}** VP` : "";
 
           container.addSectionComponents(
             new SectionBuilder()

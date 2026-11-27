@@ -251,9 +251,7 @@ const checkAccountStoreAndNotify = async (client, account, { forceDm = false } =
   if (matchedSkins.length > 0) {
     const matchLines = matchedSkins.map(
       (m) =>
-        `> ${VALORANT_EMOJI} **${m.name}** — ${VP_EMOJI} **${
-          m.price ? m.price.toLocaleString("en-US") : "?"
-        }** VP`,
+        `> **${m.name}** - ${VP_EMOJI} **${m.price ? m.price.toLocaleString("en-US") : "?"}** VP`,
     );
 
     embed
@@ -261,11 +259,11 @@ const checkAccountStoreAndNotify = async (client, account, { forceDm = false } =
         name: `Wishlist Alert for: ${account.username} (${account.region.toUpperCase()})`,
         iconURL: discordUser.displayAvatarURL(),
       })
-      .setTitle(
-        `🎉 ${matchedSkins.length} Wishlisted Skin${
-          matchedSkins.length > 1 ? "s" : ""
-        } in Your Store!`,
-      )
+      // .setTitle(
+      //   `🎉 ${matchedSkins.length} Wishlisted Skin${
+      //     matchedSkins.length > 1 ? "s" : ""
+      //   } in Your Store!`,
+      // )
       .setDescription(
         [...matchLines, "", `This store expires <t:${dailyStore.convertedStoreDuration}:R>`].join(
           "\n",
