@@ -8,6 +8,8 @@ const {
   MessageFlags,
 } = require("discord.js");
 const { getAccessoryStore } = require("../../structures/valorant/util/Shop");
+const { getUserAccounts } = require("../../structures/valorant/Valorant");
+const { promptAccountSwitch } = require("../../structures/valorant/util/AccountSwitcher");
 
 module.exports = class extends Command {
   constructor(...args) {
@@ -27,7 +29,8 @@ module.exports = class extends Command {
     await interaction.deferReply();
 
     try {
-      const { username, expiresAt, items } = await getAccessoryStore(interaction.user.id);
+      let { username, expiresAt, items } = await getAccessoryStore(interaction.user.id);
+      let accounts = getUserAccounts(interaction.user.id);
 
       let currentPage = 0;
 
@@ -65,7 +68,7 @@ module.exports = class extends Command {
         return embed;
       };
 
-      const buildActionRow = (pageIndex, disabled = false) => {
+      const buildActionRows = (pageIndex, disabled = false) => {
         const item = items[pageIndex];
 
         const prevBtn = new ButtonBuilder()
@@ -100,12 +103,26 @@ module.exports = class extends Command {
           );
         }
 
-        return new ActionRowBuilder().addComponents(components);
+        const rows = [new ActionRowBuilder().addComponents(components)];
+
+        if (accounts.length > 1) {
+          rows.push(
+            new ActionRowBuilder().addComponents(
+              new ButtonBuilder()
+                .setCustomId("acc-switch-btn")
+                .setLabel("Switch Account")
+                .setStyle(ButtonStyle.Success)
+                .setDisabled(disabled),
+            ),
+          );
+        }
+
+        return rows;
       };
 
       const msg = await interaction.followUp({
         embeds: [buildPageEmbed(currentPage)],
-        components: [buildActionRow(currentPage)],
+        components: buildActionRows(currentPage),
         fetchReply: true,
       });
 
@@ -122,17 +139,38 @@ module.exports = class extends Command {
           });
         }
 
+        collector.resetTimer({ time: 60000, idle: 60000 });
+
+        if (inter.customId === "acc-switch-btn") {
+          return promptAccountSwitch(
+            inter,
+            interaction.user.id,
+            async (_selectedPuuid, updatedAccounts) => {
+              const nextStore = await getAccessoryStore(interaction.user.id);
+              username = nextStore.username;
+              expiresAt = nextStore.expiresAt;
+              items = nextStore.items;
+              accounts = updatedAccounts;
+              currentPage = 0;
+
+              await msg.edit({
+                embeds: [buildPageEmbed(currentPage)],
+                components: buildActionRows(currentPage),
+              });
+            },
+            "Accessory Store Status: ERROR",
+          );
+        }
+
         if (inter.customId === "acc-prev" && currentPage > 0) {
           currentPage -= 1;
         } else if (inter.customId === "acc-next" && currentPage < items.length - 1) {
           currentPage += 1;
         }
 
-        collector.resetTimer({ time: 60000, idle: 60000 });
-
         await inter.update({
           embeds: [buildPageEmbed(currentPage)],
-          components: [buildActionRow(currentPage)],
+          components: buildActionRows(currentPage),
         });
       });
 
@@ -140,7 +178,7 @@ module.exports = class extends Command {
         msg
           .edit({
             embeds: [buildPageEmbed(currentPage)],
-            components: [buildActionRow(currentPage, true)],
+            components: buildActionRows(currentPage, true),
           })
           .catch(() => null);
       });

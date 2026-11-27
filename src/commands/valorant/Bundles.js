@@ -9,6 +9,8 @@ const {
   MessageFlags,
 } = require("discord.js");
 const { getFeaturedBundles } = require("../../structures/valorant/util/Shop");
+const { getUserAccounts } = require("../../structures/valorant/Valorant");
+const { promptAccountSwitch } = require("../../structures/valorant/util/AccountSwitcher");
 
 module.exports = class extends Command {
   constructor(...args) {
@@ -28,7 +30,8 @@ module.exports = class extends Command {
     await interaction.deferReply();
 
     try {
-      const { username, bundles } = await getFeaturedBundles(interaction.user.id);
+      let { username, bundles } = await getFeaturedBundles(interaction.user.id);
+      let accounts = getUserAccounts(interaction.user.id);
       const hasMultipleBundles = bundles.length > 1;
 
       let viewMode = "overview"; // "overview" | "detail"
@@ -114,6 +117,19 @@ module.exports = class extends Command {
           );
 
         rows.push(new ActionRowBuilder().addComponents(selectMenu));
+
+        if (accounts.length > 1) {
+          rows.push(
+            new ActionRowBuilder().addComponents(
+              new ButtonBuilder()
+                .setCustomId("bundle-switch-btn")
+                .setLabel("Switch Account")
+                .setStyle(ButtonStyle.Success)
+                .setDisabled(disabled),
+            ),
+          );
+        }
+
         return rows;
       };
 
@@ -280,6 +296,28 @@ module.exports = class extends Command {
         }
 
         if (inter.isButton()) {
+          if (inter.customId === "bundle-switch-btn") {
+            return promptAccountSwitch(
+              inter,
+              interaction.user.id,
+              async (_selectedPuuid, updatedAccounts) => {
+                const nextData = await getFeaturedBundles(interaction.user.id);
+                username = nextData.username;
+                bundles = nextData.bundles;
+                accounts = updatedAccounts;
+                currentBundleIndex = 0;
+                currentItemIndex = 0;
+                viewMode = "overview";
+
+                await msg.edit({
+                  embeds: [buildOverviewEmbed(currentBundleIndex)],
+                  components: buildOverviewComponents(currentBundleIndex),
+                });
+              },
+              "Bundles Status: ERROR",
+            );
+          }
+
           if (inter.customId === "bundle-prev" && currentBundleIndex > 0) {
             currentBundleIndex -= 1;
             return inter.update({
