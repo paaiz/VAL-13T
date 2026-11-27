@@ -3,15 +3,65 @@ const {
   EmbedBuilder,
   ActionRowBuilder,
   StringSelectMenuBuilder,
-  ComponentType,
-  MessageFlags,
+  ButtonBuilder,
+  ButtonStyle,
 } = require("discord.js");
 
 const { getDailyStore } = require("../../structures/valorant/util/Shop");
 const { generateDailyStoreImage } = require("../../structures/valorant/util/StoreDesign");
-const { getUser } = require("../../structures/valorant/Valorant");
+const { getUser, getUserAccounts } = require("../../structures/valorant/Valorant");
 
-module.exports = class extends Command {
+const buildStoreComponents = (dailyStore, accountsCount, userId) => {
+  const storeSkins = [
+    dailyStore["skin_1"],
+    dailyStore["skin_2"],
+    dailyStore["skin_3"],
+    dailyStore["skin_4"],
+  ].filter((skin) => Boolean(skin && skin.video));
+
+  const rows = [];
+
+  if (storeSkins.length > 0) {
+    const menu = new StringSelectMenuBuilder()
+      .setCustomId("store-video-select")
+      .setPlaceholder("Select a weapon skin to watch video preview!")
+      .addOptions(
+        storeSkins.map((skin) => ({
+          label: skin.name,
+          value: skin.uuid,
+          description: `Watch ${skin.name} video preview (${skin.videos?.length || 1} level${
+            (skin.videos?.length || 1) > 1 ? "s" : ""
+          })`,
+          emoji: "<:valorant_logo:965476928930852864>",
+        })),
+      );
+
+    rows.push(new ActionRowBuilder().addComponents(menu));
+  }
+
+  if (accountsCount > 1) {
+    const switchBtn = new ButtonBuilder()
+      .setCustomId(`store-switch-btn:${userId}`)
+      .setLabel("Switch Account")
+      .setStyle(ButtonStyle.Success);
+
+    rows.push(new ActionRowBuilder().addComponents(switchBtn));
+  }
+
+  return rows;
+};
+
+const buildStoreEmbed = (username, avatarUrl, convertedStoreDuration) =>
+  new EmbedBuilder()
+    .setAuthor({
+      name: `Store information for: ${username}`,
+      iconURL: avatarUrl,
+    })
+    .setColor("Red")
+    .setDescription(`This store expires <t:${convertedStoreDuration}:R>`)
+    .setImage("attachment://store.png");
+
+class StoreCommand extends Command {
   constructor(...args) {
     super(...args, {
       description: "Fetch your current Valorant daily store!",
@@ -33,146 +83,25 @@ module.exports = class extends Command {
     try {
       const dailyStore = await getDailyStore(interaction.user.id);
       const image = await generateDailyStoreImage(dailyStore);
-
       const user = getUser(interaction.user.id);
+      const accounts = getUserAccounts(interaction.user.id);
 
-      const storeSkins = [
-        dailyStore["skin_1"],
-        dailyStore["skin_2"],
-        dailyStore["skin_3"],
-        dailyStore["skin_4"],
-      ].filter((skin) => Boolean(skin && skin.video));
+      const storeEmbed = buildStoreEmbed(
+        user.username,
+        interaction.user.displayAvatarURL(),
+        dailyStore.convertedStoreDuration,
+      );
 
-      const buildSelectMenu = (disabled = false) => {
-        const menu = new StringSelectMenuBuilder()
-          .setCustomId("store-video-select")
-          .setPlaceholder(
-            disabled
-              ? "This video preview menu has expired!"
-              : "Select a weapon skin to watch video preview!",
-          )
-          .setDisabled(disabled)
-          .addOptions(
-            storeSkins.map((skin, idx) => ({
-              label: skin.name,
-              value: String(idx),
-              description: `Watch ${skin.name} video preview (${skin.videos?.length || 1} level${
-                (skin.videos?.length || 1) > 1 ? "s" : ""
-              })`,
-              emoji: "<:valorant_logo:965476928930852864>",
-            })),
-          );
+      const components = buildStoreComponents(
+        dailyStore,
+        accounts.length,
+        interaction.user.id,
+      );
 
-        return new ActionRowBuilder().addComponents(menu);
-      };
-
-      const storeEmbed = embed
-        .setAuthor({
-          name: `Store information for: ${user.username}`,
-          iconURL: interaction.user.displayAvatarURL(),
-        })
-        .setColor("Red")
-        .setDescription(`This store expires <t:${dailyStore.convertedStoreDuration}:R>`)
-        .setImage("attachment://store.png");
-
-      const msg = await interaction.followUp({
+      await interaction.followUp({
         embeds: [storeEmbed],
         files: [image],
-        components: storeSkins.length > 0 ? [buildSelectMenu(false)] : [],
-        fetchReply: true,
-      });
-
-      if (storeSkins.length === 0) return;
-
-      const collector = msg.createMessageComponentCollector({
-        componentType: ComponentType.StringSelect,
-        time: 60000,
-      });
-
-      collector.on("collect", async (inter) => {
-        if (inter.customId !== "store-video-select") return;
-
-        collector.resetTimer({ time: 60000, idle: 60000 });
-
-        const selectedIdx = Number(inter.values[0]) || 0;
-        const selectedSkin = storeSkins[selectedIdx];
-
-        if (!selectedSkin || !selectedSkin.video) {
-          return inter.reply({
-            embeds: [
-              new EmbedBuilder()
-                .setColor("Red")
-                .setAuthor({
-                  name: `Video Preview: ${selectedSkin ? selectedSkin.name : "Unknown"}`,
-                  iconURL: inter.user.displayAvatarURL(),
-                })
-                .setDescription("Sorry, this weapon skin does not have an upgrade video preview!")
-                .setThumbnail(selectedSkin?.image || null),
-            ],
-            flags: MessageFlags.Ephemeral,
-          });
-        }
-
-        const levels =
-          selectedSkin.videos && selectedSkin.videos.length > 0
-            ? selectedSkin.videos
-            : [{ name: selectedSkin.name, video: selectedSkin.video }];
-
-        const defaultLevel = levels[levels.length - 1];
-
-        if (levels.length === 1) {
-          return inter.reply({
-            content: `[🎥 **Video Preview — ${defaultLevel.name}**](${defaultLevel.video})`,
-            flags: MessageFlags.Ephemeral,
-          });
-        }
-
-        const buildLevelRow = (activeIdx) =>
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId("store-video-level")
-              .setPlaceholder(`Viewing: ${levels[activeIdx].name}`)
-              .addOptions(
-                levels.map((lvl, idx) => ({
-                  label: lvl.name.slice(0, 100),
-                  value: String(idx),
-                  description: `Watch Level ${idx + 1} video preview`,
-                  default: idx === activeIdx,
-                  emoji: "<:valorant_logo:965476928930852864>",
-                })),
-              ),
-          );
-
-        const previewMsg = await inter.reply({
-          content: `[🎥 **Video Preview - ${defaultLevel.name}**](${defaultLevel.video})`,
-          components: [buildLevelRow(levels.length - 1)],
-          flags: MessageFlags.Ephemeral,
-          fetchReply: true,
-        });
-
-        const levelCollector = previewMsg.createMessageComponentCollector({
-          componentType: ComponentType.StringSelect,
-          time: 60000,
-        });
-
-        levelCollector.on("collect", async (lvlInter) => {
-          const lvlIdx = Number(lvlInter.values[0]) || 0;
-          const chosen = levels[lvlIdx] || defaultLevel;
-          levelCollector.resetTimer({ time: 60000, idle: 60000 });
-
-          await lvlInter.update({
-            content: `[🎥 **Video Preview - ${chosen.name}**](${chosen.video})`,
-            components: [buildLevelRow(lvlIdx)],
-          });
-        });
-      });
-
-      collector.on("end", () => {
-        msg
-          .edit({
-            components: [buildSelectMenu(true)],
-          })
-          .catch(() => null);
+        components,
       });
     } catch (err) {
       this.client.logger.err(`[VALORANT-STORE] - ${err.message}`);
@@ -189,4 +118,9 @@ module.exports = class extends Command {
       });
     }
   }
-};
+}
+
+StoreCommand.buildStoreEmbed = buildStoreEmbed;
+StoreCommand.buildStoreComponents = buildStoreComponents;
+
+module.exports = StoreCommand;
