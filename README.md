@@ -54,25 +54,23 @@
 
 ### Slash Commands
 
-| Command         | Subcommands / Options   | Description                                                                 |
-| :-------------- | :---------------------- | :-------------------------------------------------------------------------- |
-| `/store`        | —                       | View your daily 4 VALORANT weapon skin offers & watch video previews        |
-| `/wishlist`     | `add <skin>`            | Add a weapon skin to your wishlist (sends DM alert when in store)           |
-|                 | `remove <skin>`         | Remove a skin from your active account's wishlist                           |
-|                 | `list`                  | View and manage your current skin wishlist                                  |
-| `/notification` | `daily-store <enabled>` | Enable or disable receiving your full Daily Store image via DM at 07:00 AM  |
-|                 | `status`                | View and toggle your current DM notification settings                       |
-|                 | `test`                  | Send a test Daily Store & Wishlist notification to your DMs right now       |
-| `/skin`         | `name <skin>`           | Look up any weapon skin—price, tier, chromas & video previews               |
-| `/bundles`      | —                       | View active Featured Bundles, inspect included items & watch video previews |
-| `/accessories`  | —                       | View your weekly Kingdom Credits Accessory Store rotation                   |
-| `/nightmarket`  | —                       | View your 6 discounted Night.Market skins                                   |
-| `/balances`     | `hide` _(optional)_     | Check your current VP, RP, and Kingdom Credits balances                     |
-| `/accounts`     | —                       | Manage up to 5 linked accounts and switch your active account               |
-| `/login`        | `input` _(optional)_    | Link your Riot Games account via OAuth Redirect URL                         |
-| `/logout`       | —                       | Unlink your Riot Games account and remove stored session data               |
-| `/help`         | —                       | Open the interactive command category guide                                 |
-| `/status`       | —                       | View bot statistics, uptime, ping, server count, and runtime environment    |
+| Command         | Options              | Description                                                                   |
+| :-------------- | :------------------- | :---------------------------------------------------------------------------- |
+| `/store`        | —                    | View your daily 4 VALORANT weapon skin offers, watch videos & switch accounts |
+| `/wishlist`     | `skin` _(optional)_  | View your skin wishlist or add/remove weapon skins for 07:00 AM DM alerts     |
+| `/notification` | —                    | Manage automatic 07:00 AM Daily Store DMs and send an instant test DM         |
+| `/skin`         | `name <skin>`        | Look up any weapon skin—price, tier, chromas, level videos & add to wishlist  |
+| `/season`       | —                    | Check the current VALORANT Season / Act schedule, progress & reset countdown  |
+| `/bundles`      | —                    | View active Featured Bundles, inspect included items & watch video previews   |
+| `/accessories`  | —                    | View your weekly Kingdom Credits Accessory Store rotation                     |
+| `/nightmarket`  | —                    | View your 6 discounted Night.Market skins                                     |
+| `/balances`     | `hide` _(optional)_  | Check your current VP, RP, and Kingdom Credits balances                       |
+| `/accounts`     | —                    | Manage up to 5 linked accounts and switch your active account                 |
+| `/login`        | —                    | Link your Riot Games account via OAuth Redirect URL modal                     |
+| `/logout`       | —                    | Unlink your Riot Games account and remove stored session data                 |
+| `/feedback`     | —                    | Send suggestions, feedback, or bug reports directly to the developer          |
+| `/help`         | —                    | Open the interactive command category guide                                   |
+| `/status`       | —                    | View bot statistics, uptime, ping, server count, and runtime environment      |
 
 ### Owner Prefix Commands (`v-`)
 

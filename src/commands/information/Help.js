@@ -55,7 +55,7 @@ module.exports = class extends Command {
 						name: 'Guide',
 						value: [
 							'>>> To check your Valorant store, you must **/login** with your Valorant account first.',
-							"After you're successfully logged in, you can use **/store**, **/wishlist**, **/notification**, **/bundles**, **/accessories**, **/balances**, **/nightmarket**, **/accounts**, or look up any skin with **/skin**.",
+							"After you're successfully logged in, you can use **/store**, **/wishlist**, **/notification**, **/bundles**, **/accessories**, **/balances**, **/nightmarket**, **/accounts**, look up any skin or season schedule with **/skin** & **/season**, or send suggestions with **/feedback**.",
 						].join('\n'),
 					},
 					{
