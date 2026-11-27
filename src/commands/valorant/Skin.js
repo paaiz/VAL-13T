@@ -6,8 +6,6 @@ const {
   StringSelectMenuBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ComponentType,
-  MessageFlags,
 } = require("discord.js");
 
 const skinTier = require("../../assets/json/tier.json");
@@ -26,12 +24,120 @@ const getTierInfo = (tierUuid) => {
   return {
     name: tier?.devName || "Unknown",
     icon: getTierIMG(tierUuid),
-    // highlightColor is RRGGBBAA — drop the alpha for the embed color
     color: tier?.highlightColor ? parseInt(tier.highlightColor.slice(0, 6), 16) : 0xff4655,
   };
 };
 
-module.exports = class extends Command {
+const formatSkinPriceText = (skin, observedPrice) => {
+  if (observedPrice !== undefined) {
+    return `${VP_EMOJI} **${observedPrice.toLocaleString("en-US")}** VP`;
+  }
+  if (skin.source === "battlepass") {
+    return `${VP_EMOJI} **1,000** VP *(Battle Pass)*`;
+  }
+  if (skin.source === "agent") {
+    return "**Agent Contract**";
+  }
+  if (skin.source === "event") {
+    return "**Event Pass**";
+  }
+  if (skin.price) {
+    return `${VP_EMOJI} **${skin.price.toLocaleString("en-US")}** VP`;
+  }
+  return "Not sold in the store";
+};
+
+const buildSkinEmbed = (skin, chromaIdx, authorIconUrl, botAvatarUrl, observedPrice) => {
+  const tier = getTierInfo(skin.tier);
+  const priceText = formatSkinPriceText(skin, observedPrice);
+  const chromas = skin.chromas?.length
+    ? skin.chromas
+    : [{ name: skin.name, image: skin.icon, video: null }];
+  const videos = skin.videos || [];
+  const chroma = chromas[chromaIdx] || chromas[0];
+
+  return new EmbedBuilder()
+    .setColor(tier.color)
+    .setAuthor({ name: "Skin Information", iconURL: authorIconUrl })
+    .setTitle(skin.name)
+    .setThumbnail(tier.icon)
+    .addFields(
+      { name: "Tier", value: tier.name, inline: true },
+      { name: "Price", value: priceText, inline: true },
+      { name: "\u200b", value: "\u200b", inline: true },
+      { name: "Upgrade Levels", value: String(skin.levelCount), inline: true },
+      { name: "Chromas", value: String(chromas.length), inline: true },
+      {
+        name: "Video Previews",
+        value: videos.length ? String(videos.length) : "None",
+        inline: true,
+      },
+    )
+    .setImage(chroma.image || skin.icon)
+    .setFooter({
+      text: "VAL-13T was created by Paiz. Riot Games does not endorse this project.",
+      iconURL: botAvatarUrl,
+    });
+};
+
+const buildSkinComponents = (skin, chromaIdx, ownerId) => {
+  const rows = [];
+  const chromas = skin.chromas?.length
+    ? skin.chromas
+    : [{ name: skin.name, image: skin.icon, video: null }];
+  const videos = skin.videos || [];
+
+  if (chromas.length > 1) {
+    rows.push(
+      new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId("skin-chroma-select")
+          .setPlaceholder("Select a chroma variant to preview!")
+          .addOptions(
+            chromas.slice(0, 25).map((c, idx) => ({
+              label: c.name.slice(0, 100),
+              value: `${skin.uuid}:${idx}:${ownerId}`,
+              default: idx === chromaIdx,
+              emoji: VALORANT_EMOJI,
+            })),
+          ),
+      ),
+    );
+  }
+
+  if (videos.length) {
+    rows.push(
+      new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId("skin-video-select")
+          .setPlaceholder("Select a level to watch its video preview!")
+          .addOptions(
+            videos.slice(0, 25).map((v, idx) => ({
+              label: v.name.slice(0, 100),
+              value: `${skin.uuid}:${idx}`,
+              description: `Watch Level ${idx + 1} video preview`,
+              emoji: VALORANT_EMOJI,
+            })),
+          ),
+      ),
+    );
+  }
+
+  if (!skin.source || skin.source === "store") {
+    rows.push(
+      new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`skin-wishlist-btn:${skin.uuid}`)
+          .setLabel("Add to Wishlist")
+          .setStyle(ButtonStyle.Primary),
+      ),
+    );
+  }
+
+  return rows;
+};
+
+class SkinCommand extends Command {
   constructor(...args) {
     super(...args, {
       description: "Look up any Valorant weapon skin, price, tier, chromas & video previews!",
@@ -79,7 +185,6 @@ module.exports = class extends Command {
       index = getSkinIndex();
     }
 
-    // Autocomplete sends the UUID; a manually typed name falls back to search
     const skin = index.find((s) => s.uuid === input) || searchSkins(input, 1)[0];
 
     if (!skin) {
@@ -99,148 +204,25 @@ module.exports = class extends Command {
       });
     }
 
-    const tier = getTierInfo(skin.tier);
     const prices = await getOfferPrices();
     const observedPrice = prices?.offers?.[skin.uuid];
 
-    let priceText;
-    if (observedPrice !== undefined) {
-      priceText = `${VP_EMOJI} **${observedPrice.toLocaleString("en-US")}** VP`;
-    } else if (skin.source === "battlepass") {
-      priceText = `${VP_EMOJI} **1,000** VP *(Battle Pass)*`;
-    } else if (skin.source === "agent") {
-      priceText = "**Agent Contract**";
-    } else if (skin.source === "event") {
-      priceText = "**Event Pass**";
-    } else if (skin.price) {
-      priceText = `${VP_EMOJI} **${skin.price.toLocaleString("en-US")}** VP`;
-    } else {
-      priceText = "Not sold in the store";
-    }
-
-    const chromas = skin.chromas?.length
-      ? skin.chromas
-      : [{ name: skin.name, image: skin.icon, video: null }];
-    const videos = skin.videos || [];
-
-    const buildEmbed = (chromaIdx) => {
-      const chroma = chromas[chromaIdx] || chromas[0];
-      return new EmbedBuilder()
-        .setColor(tier.color)
-        .setAuthor({ name: "Skin Information", iconURL: interaction.user.displayAvatarURL() })
-        .setTitle(skin.name)
-        .setThumbnail(tier.icon)
-        .addFields(
-          { name: "Tier", value: tier.name, inline: true },
-          { name: "Price", value: priceText, inline: true },
-          { name: "\u200b", value: "\u200b", inline: true },
-          { name: "Upgrade Levels", value: String(skin.levelCount), inline: true },
-          { name: "Chromas", value: String(chromas.length), inline: true },
-          {
-            name: "Video Previews",
-            value: videos.length ? String(videos.length) : "None",
-            inline: true,
-          },
-        )
-        .setImage(chroma.image || skin.icon)
-        .setFooter({
-          text: chromas.length > 1 ? `${footerData.text}` : footerData.text,
-          iconURL: footerData.iconURL,
-        });
-    };
-
-    const buildComponents = (chromaIdx, disabled = false) => {
-      const rows = [];
-      const chroma = chromas[chromaIdx] || chromas[0];
-
-      if (chromas.length > 1) {
-        rows.push(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId("skin-chroma-select")
-              .setPlaceholder(
-                disabled ? "This menu has expired!" : "Select a chroma variant to preview!",
-              )
-              .setDisabled(disabled)
-              .addOptions(
-                chromas.slice(0, 25).map((c, idx) => ({
-                  label: c.name.slice(0, 100),
-                  value: String(idx),
-                  default: idx === chromaIdx,
-                  emoji: VALORANT_EMOJI,
-                })),
-              ),
-          ),
-        );
-      }
-
-      if (videos.length) {
-        rows.push(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId("skin-video-select")
-              .setPlaceholder(
-                disabled ? "This menu has expired!" : "Select a level to watch its video preview!",
-              )
-              .setDisabled(disabled)
-              .addOptions(
-                videos.slice(0, 25).map((v, idx) => ({
-                  label: v.name.slice(0, 100),
-                  value: String(idx),
-                  description: `Watch Level ${idx + 1} video preview`,
-                  emoji: VALORANT_EMOJI,
-                })),
-              ),
-          ),
-        );
-      }
-
-      return rows;
-    };
-
-    let activeChroma = 0;
-    const msg = await interaction.followUp({
-      embeds: [buildEmbed(activeChroma)],
-      components: buildComponents(activeChroma),
-      fetchReply: true,
-    });
-
-    if (chromas.length <= 1 && !videos.length) return;
-
-    const collector = msg.createMessageComponentCollector({
-      componentType: ComponentType.StringSelect,
-      time: 60000,
-    });
-
-    collector.on("collect", async (inter) => {
-      collector.resetTimer({ time: 60000, idle: 60000 });
-
-      if (inter.customId === "skin-video-select") {
-        const video = videos[Number(inter.values[0]) || 0];
-        return inter.reply({
-          content: `[🎥 **Video Preview — ${video.name}**](${video.video})`,
-          flags: MessageFlags.Ephemeral,
-        });
-      }
-
-      if (inter.customId === "skin-chroma-select") {
-        if (inter.user.id !== interaction.user.id) {
-          return inter.reply({
-            content:
-              "Only the person who ran this command can switch chromas. Run `/skin` yourself!",
-            flags: MessageFlags.Ephemeral,
-          });
-        }
-        activeChroma = Number(inter.values[0]) || 0;
-        return inter.update({
-          embeds: [buildEmbed(activeChroma)],
-          components: buildComponents(activeChroma),
-        });
-      }
-    });
-
-    collector.on("end", () => {
-      msg.edit({ components: buildComponents(activeChroma, true) }).catch(() => null);
+    await interaction.followUp({
+      embeds: [
+        buildSkinEmbed(
+          skin,
+          0,
+          interaction.user.displayAvatarURL(),
+          this.client.user.displayAvatarURL(),
+          observedPrice,
+        ),
+      ],
+      components: buildSkinComponents(skin, 0, interaction.user.id),
     });
   }
-};
+}
+
+SkinCommand.buildSkinEmbed = buildSkinEmbed;
+SkinCommand.buildSkinComponents = buildSkinComponents;
+
+module.exports = SkinCommand;
