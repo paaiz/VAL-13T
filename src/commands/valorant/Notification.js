@@ -5,14 +5,22 @@ const {
   TextDisplayBuilder,
   SeparatorBuilder,
   SeparatorSpacingSize,
+  ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
   ComponentType,
   MessageFlags,
 } = require("discord.js");
 
-const { getUser, getWishlist, setDailyStoreDm } = require("../../structures/database/Database");
+const {
+  getUser,
+  getUserAccounts,
+  getWishlist,
+  setDailyStoreDm,
+} = require("../../structures/database/Database");
 const { checkAccountStoreAndNotify } = require("../../structures/valorant/util/Notifier");
+const { buildReloginComponents } = require("../../structures/valorant/util/Shop");
+const { promptAccountSwitch } = require("../../structures/valorant/util/AccountSwitcher");
 
 const VALORANT_EMOJI = "<:valorant_logo:965476928930852864>";
 
@@ -43,7 +51,11 @@ module.exports = class extends Command {
               "You are not logged in! Please run `/login` first.",
             ].join("\n"),
           ),
-        );
+        )
+        .addSeparatorComponents(
+          new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+        )
+        .addActionRowComponents(...buildReloginComponents("not logged in"));
 
       return interaction.reply({
         components: [notLoggedInContainer],
@@ -57,6 +69,7 @@ module.exports = class extends Command {
 
     const buildStatusPayload = (disabled = false) => {
       const latestUser = getUser(interaction.user.id) || user;
+      const accounts = getUserAccounts(interaction.user.id);
       const wishlist = getWishlist(interaction.user.id, latestUser.puuid);
 
       const container = new ContainerBuilder()
@@ -101,8 +114,8 @@ module.exports = class extends Command {
                   wishlist.length > 0
                     ? `**Active**. Tracking **${wishlist.length}** skin${
                         wishlist.length > 1 ? "s" : ""
-                      } (manage with \`/wishlist list\`).`
-                    : "**No skins wishlisted**. Add skins with `/wishlist add` to get notified when they appear.",
+                      } (manage with \`/wishlist\`).`
+                    : "**No skins wishlisted**. Add skins with `/wishlist` to get notified when they appear.",
                 ].join("\n"),
               ),
             )
@@ -114,7 +127,25 @@ module.exports = class extends Command {
                 .setEmoji("📨")
                 .setDisabled(disabled),
             ),
-        )
+        );
+
+      if (accounts.length > 1) {
+        container
+          .addSeparatorComponents(
+            new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+          )
+          .addActionRowComponents(
+            new ActionRowBuilder().addComponents(
+              new ButtonBuilder()
+                .setCustomId("notif-switch-btn")
+                .setLabel("Switch Account")
+                .setStyle(ButtonStyle.Success)
+                .setDisabled(disabled),
+            ),
+          );
+      }
+
+      container
         .addSeparatorComponents(
           new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
         )
@@ -138,6 +169,17 @@ module.exports = class extends Command {
 
     collector.on("collect", async (inter) => {
       collector.resetTimer({ time: 60000, idle: 60000 });
+
+      if (inter.customId === "notif-switch-btn") {
+        return promptAccountSwitch(
+          inter,
+          interaction.user.id,
+          async () => {
+            await interaction.editReply(buildStatusPayload(false));
+          },
+          "Notification Status: ERROR",
+        );
+      }
 
       if (inter.customId === "notif-toggle-dailydm") {
         const currentAcc = getUser(interaction.user.id) || user;

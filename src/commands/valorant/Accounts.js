@@ -16,6 +16,7 @@ const {
   setActiveAccount,
   checkAccountStatus,
 } = require("../../structures/valorant/Valorant");
+const { buildReloginComponents } = require("../../structures/valorant/util/Shop");
 
 module.exports = class extends Command {
   constructor(...args) {
@@ -44,7 +45,11 @@ module.exports = class extends Command {
               "You don't have any Valorant accounts linked yet! Run `/login` to add an account.",
             ].join("\n"),
           ),
-        );
+        )
+        .addSeparatorComponents(
+          new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+        )
+        .addActionRowComponents(...buildReloginComponents("not logged in"));
 
       return interaction.reply({
         components: [emptyContainer],

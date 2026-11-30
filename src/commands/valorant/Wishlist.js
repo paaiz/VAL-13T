@@ -7,6 +7,7 @@ const {
   ThumbnailBuilder,
   SeparatorBuilder,
   SeparatorSpacingSize,
+  ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
   ComponentType,
@@ -16,6 +17,7 @@ const {
 const {
   MAX_WISHLIST_PER_ACCOUNT,
   getUser,
+  getUserAccounts,
   getWishlist,
   addWishlistItem,
   removeWishlistItem,
@@ -25,7 +27,8 @@ const {
   getSkinIndex,
   loadWeaponSkins,
 } = require("../../structures/valorant/util/Cache");
-const { getOfferPrices } = require("../../structures/valorant/util/Shop");
+const { getOfferPrices, buildReloginComponents } = require("../../structures/valorant/util/Shop");
+const { promptAccountSwitch } = require("../../structures/valorant/util/AccountSwitcher");
 
 const VP_EMOJI = "<:vp_png:974611751146496020>";
 const VALORANT_EMOJI = "<:valorant_logo:965476928930852864>";
@@ -78,7 +81,11 @@ module.exports = class extends Command {
               "You are not logged in! Please run `/login` first.",
             ].join("\n"),
           ),
-        );
+        )
+        .addSeparatorComponents(
+          new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+        )
+        .addActionRowComponents(...buildReloginComponents("not logged in"));
 
       return interaction.reply({
         components: [notLoggedInContainer],
@@ -251,6 +258,23 @@ module.exports = class extends Command {
         );
       }
 
+      const accounts = getUserAccounts(interaction.user.id);
+      if (accounts.length > 1) {
+        container
+          .addSeparatorComponents(
+            new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+          )
+          .addActionRowComponents(
+            new ActionRowBuilder().addComponents(
+              new ButtonBuilder()
+                .setCustomId("wishlist-switch-btn")
+                .setLabel("Switch Account")
+                .setStyle(ButtonStyle.Success)
+                .setDisabled(disabled),
+            ),
+          );
+      }
+
       return {
         components: [container],
         flags: MessageFlags.IsComponentsV2,
@@ -268,8 +292,20 @@ module.exports = class extends Command {
     });
 
     collector.on("collect", async (inter) => {
-      if (!inter.customId.startsWith("wishlist-remove:")) return;
       collector.resetTimer({ time: 60000, idle: 60000 });
+
+      if (inter.customId === "wishlist-switch-btn") {
+        return promptAccountSwitch(
+          inter,
+          interaction.user.id,
+          async () => {
+            await interaction.editReply(buildListPayload(false));
+          },
+          "Wishlist Status: ERROR",
+        );
+      }
+
+      if (!inter.customId.startsWith("wishlist-remove:")) return;
 
       const targetUuid = inter.customId.split(":")[1];
       const currentAcc = getUser(interaction.user.id) || user;
