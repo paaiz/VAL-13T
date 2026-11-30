@@ -1,5 +1,9 @@
-const { EmbedBuilder } = require("discord.js");
-const { getDailyStore } = require("./Shop");
+const {
+  EmbedBuilder,
+  ActionRowBuilder,
+  StringSelectMenuBuilder,
+} = require("discord.js");
+const { getDailyStore, buildReloginComponents } = require("./Shop");
 const { generateDailyStoreImage } = require("./StoreDesign");
 const {
   getWishlist,
@@ -190,7 +194,12 @@ const sendStoreErrorNotification = async (client, account, err) => {
       })
       .setTimestamp();
 
-    await discordUser.send({ embeds: [embed] }).catch(() => null);
+    await discordUser
+      .send({
+        embeds: [embed],
+        components: buildReloginComponents(errMsg),
+      })
+      .catch(() => null);
   } catch (_) {
     // Silently ignore if DM delivery fails
   }
@@ -289,10 +298,34 @@ const checkAccountStoreAndNotify = async (client, account, { forceDm = false } =
       );
   }
 
+  const videoSkins = storeSkins.filter((skin) => Boolean(skin && skin.video));
+  const components = [];
+
+  if (videoSkins.length > 0) {
+    components.push(
+      new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId("store-video-select")
+          .setPlaceholder("Select a weapon skin to watch video preview!")
+          .addOptions(
+            videoSkins.map((skin) => ({
+              label: skin.name,
+              value: skin.uuid,
+              description: `Watch ${skin.name} video preview (${skin.videos?.length || 1} level${
+                (skin.videos?.length || 1) > 1 ? "s" : ""
+              })`,
+              emoji: VALORANT_EMOJI,
+            })),
+          ),
+      ),
+    );
+  }
+
   await discordUser.send({
     content: matchedSkins.length > 0 ? `<@${account.userId}>` : undefined,
     embeds: [embed],
     files: [image],
+    components,
   });
 
   return {
