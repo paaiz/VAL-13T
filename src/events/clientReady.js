@@ -14,6 +14,11 @@ module.exports = class extends Event {
   async run() {
     this.client.logger.ready(`Logged In As ${this.client.user.tag}`);
     this.client.logger.ready(`Loaded ${this.client.events.size} Events!`);
+    const totalComponents = [...this.client.components.values()].reduce(
+      (sum, map) => sum + map.size,
+      0,
+    );
+    this.client.logger.ready(`Loaded ${totalComponents} Interaction Components!`);
     this.client.logger.ready(`Loaded ${this.client.prefixCommands.size} Prefix Commands!`);
 
     // Update latest weapon skins cache from valorant-api.com on startup

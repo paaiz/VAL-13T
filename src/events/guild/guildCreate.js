@@ -21,6 +21,10 @@ module.exports = class extends Event {
       const ownerMember = await guild.fetchOwner().catch(() => null);
       const ownerUser = ownerMember?.user || null;
 
+      this.client.logger.ready(
+        `[GUILD-JOIN] Joined server: ${guild.name} [${guild.id}] (${guild.memberCount} members)`,
+      );
+
       setSystemSetting(
         `guild_join:${guild.id}`,
         JSON.stringify({

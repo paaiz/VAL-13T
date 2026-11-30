@@ -35,6 +35,10 @@ module.exports = class extends Interaction {
       flags: MessageFlags.IsComponentsV2,
     });
 
+    this.client.logger.cmd(
+      `${interaction.user.tag} [${interaction.user.id}] Declined quick-leave feedback for ${meta.guildName} [${guildId}]`,
+    );
+
     const updatedEmbed = buildLeaveLogEmbed(meta, "declined");
     await updateFeedbackChannelLog(this.client, meta.logRef, updatedEmbed);
 

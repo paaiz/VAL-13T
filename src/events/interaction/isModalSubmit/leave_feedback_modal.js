@@ -39,6 +39,10 @@ module.exports = class extends Interaction {
       flags: MessageFlags.IsComponentsV2,
     });
 
+    this.client.logger.cmd(
+      `${interaction.user.tag} [${interaction.user.id}] Submitted quick-leave feedback for ${meta.guildName} [${guildId}]: "${reason}"`,
+    );
+
     const updatedEmbed = buildLeaveLogEmbed(meta, "submitted", { reason, details });
     await updateFeedbackChannelLog(this.client, meta.logRef, updatedEmbed);
 

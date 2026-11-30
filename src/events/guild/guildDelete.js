@@ -51,6 +51,12 @@ module.exports = class extends Event {
 
       const joinedAt = joinMeta?.joinedAt || guild.joinedTimestamp || 0;
       const stayDurationMs = joinedAt > 0 ? Date.now() - joinedAt : null;
+      const stayLabel =
+        stayDurationMs !== null ? ` (Stayed: ${formatStayDuration(stayDurationMs)})` : "";
+
+      this.client.logger.warn(
+        `[GUILD-LEAVE] Left server: ${joinMeta?.guildName || guild.name || "Unknown"} [${guild.id}]${stayLabel}`,
+      );
 
       if (stayDurationMs !== null && stayDurationMs <= QUICK_LEAVE_THRESHOLD_MS) {
         let targetUserId = joinMeta?.inviterUserId || null;
