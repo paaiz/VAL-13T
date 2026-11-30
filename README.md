@@ -2,7 +2,7 @@
 
 # 🎯 VAL-13T — VALORANT Store Discord Bot
 
-**Check your Daily Store, Featured Bundles, Kingdom Credits Accessory Store, Night.Market, and Wallet Balances directly from Discord.**
+**Check your Daily Store, Wishlist Alerts, Featured Bundles, Kingdom Credits Accessory Store, Night.Market, Wallet Balances, Weapon Skins, and Regional VP Prices directly from Discord.**
 
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.5.0-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)](https://discord.js.org/)
@@ -35,7 +35,11 @@
 - 💰 **Wallet Balances (`/balances`)**
   - Check your **VALORANT Points (VP)**, **Radianite Points (RP)**, and **Kingdom Credits (KC)** (private/ephemeral by default, with an optional `hide` toggle).
 - 🔍 **Instant Skin & Chroma Lookup (`/skin`)**
-  - Search any weapon skin in VALORANT with instant autocomplete, VP prices, tier info, upgrade levels, interactive chroma variants, and weapon upgrade video previews.
+  - Search any weapon skin in VALORANT with instant autocomplete, VP prices, tier info, upgrade levels, interactive chroma variants, weapon upgrade video previews, and a quick **Add to Wishlist** button.
+- 💱 **Regional VP Price Calculator (`/vp-calculator`)**
+  - Convert any VALORANT Points (VP) amount into real-world money across **21 official Riot Client regions** (`USD`, `IDR`, `EUR`, `GBP`, `MYR`, `SGD`, `PHP`, `THB`, `VND`, `JPY`, `KRW`, and more) with estimated value, cheapest official top-up bundle breakdown, leftover VP calculation, and an interactive currency switcher.
+- 📅 **Season & Act Countdown (`/season`)**
+  - Check the active VALORANT Season / Act schedule, visual progress bar, and exact countdown timer until the next seasonal reset—no login required.
 - 🎯 **Skin Wishlist & Daily Reset Alerts (`/wishlist` & `/notification`)**
   - Track your favorite skins and automatically receive a direct message when any wishlisted skin hits your store at **07:00 AM**.
   - Option to receive your full Daily Store canvas image in your DMs automatically every morning.
@@ -59,8 +63,9 @@
 | `/store`        | —                    | View your daily 4 VALORANT weapon skin offers, watch videos & switch accounts |
 | `/wishlist`     | `skin` _(optional)_  | View your skin wishlist or add/remove weapon skins for 07:00 AM DM alerts     |
 | `/notification` | —                    | Manage automatic 07:00 AM Daily Store DMs and send an instant test DM         |
-| `/skin`         | `name <skin>`        | Look up any weapon skin—price, tier, chromas, level videos & add to wishlist  |
-| `/season`       | —                    | Check the current VALORANT Season / Act schedule, progress & reset countdown  |
+| `/skin`          | `name <skin>`                   | Look up any weapon skin—price, tier, chromas, level videos & add to wishlist  |
+| `/vp-calculator` | `amount <vp>`, `currency` _(opt)_ | Convert VP to real-world currencies (USD, IDR, etc.) & cheapest top-up packs  |
+| `/season`        | —                               | Check the current VALORANT Season / Act schedule, progress & reset countdown  |
 | `/bundles`      | —                    | View active Featured Bundles, inspect included items & watch video previews   |
 | `/accessories`  | —                    | View your weekly Kingdom Credits Accessory Store rotation                     |
 | `/nightmarket`  | —                    | View your 6 discounted Night.Market skins                                     |
@@ -101,21 +106,22 @@ VAL-13T/
 │   ├── assets/
 │   │   ├── fonts/               # Custom canvas font (.otf)
 │   │   ├── images/              # Store & Night.Market canvas backgrounds
-│   │   └── json/                # config.json, config.example.json & tier.json
+│   │   └── json/                # config.json, config.example.json, tier.json & currencies.json
 │   ├── commands/
-│   │   ├── information/         # /help, /status
-│   │   └── valorant/            # /login, /logout, /store, /bundles, /accessories, /balances, /nightmarket
+│   │   ├── information/         # /help, /status, /feedback
+│   │   └── valorant/            # /login, /logout, /store, /wishlist, /notification, /skin, /vp-calculator, /season, /bundles, /accessories, /balances, /nightmarket, /accounts
 │   ├── events/
 │   │   ├── clientReady.js       # Startup cache sync, daily cron job & slash command deployment
 │   │   ├── guild/               # guildCreate.js, guildDelete.js
-│   │   ├── interaction/         # interactionCreate.js (Slash commands, Buttons & Login Modal)
+│   │   ├── interaction/         # interactionCreate.js & permanent component handlers (isButton, isStringSelectMenu, isModalSubmit)
 │   │   └── message/             # messageCreate.js (Bot mention & Owner prefix commands)
 │   ├── prefixCommands/          # Owner-only prefix commands
 │   └── structures/
 │       ├── database/            # SQLite Database.js wrapper
-│       ├── valorant/            # Riot OAuth & Storefront v3 client, Cache, Shop & Canvas designs
+│       ├── valorant/            # Riot OAuth & Storefront v3 client, Cache, Shop, Notifier & Canvas designs
 │       ├── Command.js
 │       ├── Event.js
+│       ├── Interaction.js
 │       ├── Logger.js
 │       ├── MainClient.js
 │       ├── PrefixCommand.js
@@ -268,9 +274,10 @@ Expected output:
 [READY] [25/10/2026, 17:00:00] : SQLite Database Ready (/app/data/val13t.db)
 [READY] [25/10/2026, 17:00:01] : Logged In As VAL-13T#0516
 [READY] [25/10/2026, 17:00:01] : Loaded 5 Events!
+[READY] [25/10/2026, 17:00:01] : Loaded 15 Interaction Components!
 [READY] [25/10/2026, 17:00:01] : Loaded 7 Prefix Commands!
 [READY] [25/10/2026, 17:00:03] : Successfully Synced 3400+ Weapon Skin Levels!
-[READY] [25/10/2026, 17:00:03] : Loaded 9 Slash Commands!
+[READY] [25/10/2026, 17:00:03] : Loaded 16 Slash Commands!
 [READY] [25/10/2026, 17:00:04] : Slash Commands Deployed Globally!
 ```
 

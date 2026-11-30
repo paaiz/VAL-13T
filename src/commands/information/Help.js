@@ -46,7 +46,7 @@ module.exports = class extends Command {
 				.setColor('Red')
 				.setDescription(
 					[
-						`A short brief. **${this.client.user.username}** allows you to check your current **Valorant Store!**`,
+						`A short brief. **${this.client.user.username}** allows you to check your **Valorant Store**, track wishlisted skins, preview weapon upgrades, and convert regional VP prices!`,
 						`I'm currently serving **${getUsers}** users, and I'm in **${getGuildCount}** servers!`,
 					].join('\n'),
 				)
@@ -54,8 +54,8 @@ module.exports = class extends Command {
 					{
 						name: 'Guide',
 						value: [
-							'>>> To check your Valorant store, you must **/login** with your Valorant account first.',
-							"After you're successfully logged in, you can use **/store**, **/wishlist**, **/notification**, **/bundles**, **/accessories**, **/balances**, **/nightmarket**, **/accounts**, look up any skin or season schedule with **/skin** & **/season**, or send suggestions with **/feedback**.",
+							'>>> To check your personalized Valorant store, you must **/login** with your Valorant account first.',
+							"After you're logged in, you can use **/store**, **/wishlist**, **/notification**, **/accessories**, **/balances**, **/nightmarket**, and **/accounts**—or use **/bundles**, **/skin**, **/vp-calculator**, **/season**, and **/feedback** anytime without logging in!",
 						].join('\n'),
 					},
 					{

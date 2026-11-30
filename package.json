@@ -1,7 +1,7 @@
 {
 	"name": "val-13t",
 	"version": "2.0.0",
-	"description": "A Valorant Discord Bot that checks your Valorant daily store, bundles, accessories, and night market",
+	"description": "A VALORANT Discord Bot to check your Daily Store, Wishlist alerts, Featured Bundles, Accessory Store, Night.Market, Skin Lookup, and Regional VP Calculator",
 	"main": "src/index.js",
 	"scripts": {
 		"start": "node --no-warnings src/index.js",

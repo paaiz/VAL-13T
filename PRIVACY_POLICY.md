@@ -13,7 +13,7 @@ VAL-13T only collects the minimum data necessary to provide its VALORANT Store c
    - Your **Discord User ID** (used to associate your Discord account with your VALORANT session, manage notifications, and maintain access controls).
    - **Discord Server (Guild) IDs** where the Bot is added.
 2. **Command Telemetry & Usage Logs:**
-   - Basic operational metrics when you run a slash command: the command name (e.g., `/store`, `/wishlist`), execution timestamp, Discord User ID, and Server ID.
+   - Basic operational metrics when you run a slash command: the command name (e.g., `/store`, `/wishlist`, `/vp-calculator`), execution timestamp, Discord User ID, and Server ID.
 3. **VALORANT Session Data (Only if you use `/login`):**
    - Your Riot Games **PUUID** (Player Universally Unique Identifier), **Riot ID (`GameName#TagLine`)**, and **Game Shard/Region** (e.g., `ap`, `na`, `eu`, `kr`).
    - Temporary Riot authentication headers (`Authorization` Bearer token and `X-Riot-Entitlements-JWT`) and, if voluntarily provided by you, your `ssid` session cookie or OAuth2 `refresh_token` for automatic token refresh.

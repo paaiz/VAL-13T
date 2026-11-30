@@ -7,7 +7,7 @@ By inviting, accessing, or using the **VAL-13T** Discord Bot ("the Bot"), you ag
 ---
 
 ## 1. Description of Service
-**VAL-13T** is a third-party utility Discord Bot that allows players to check their in-game VALORANT daily store rotation, Featured Bundles, Accessory Store, Night Market, and in-game currency balances directly through Discord slash commands.
+**VAL-13T** is a third-party utility Discord Bot that allows players to check their in-game VALORANT daily store rotation, skin wishlist alerts, Featured Bundles, Accessory Store, Night Market, in-game currency balances, weapon skin database, season schedules, and regional VALORANT Points (VP) pricing directly through Discord slash commands.
 
 ## 2. Riot Games Disclaimer (Legal Jibber Jabber)
 **VAL-13T** isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties (including VALORANT), are trademarks or registered trademarks of Riot Games, Inc.
