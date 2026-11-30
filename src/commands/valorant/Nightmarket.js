@@ -10,7 +10,7 @@ const {
 
 const { genetareNightMarketImage } = require("../../structures/valorant/util/NightmarketDesign");
 const { getUser, getUserAccounts } = require("../../structures/valorant/Valorant");
-const { getNightmarket } = require("../../structures/valorant/util/Shop");
+const { getNightmarket, buildReloginComponents } = require("../../structures/valorant/util/Shop");
 
 const buildNightmarketEmbed = (username, avatarUrl, convertedDuration, requesterTag) =>
   new EmbedBuilder()
@@ -162,6 +162,7 @@ class NightmarketCommand extends Command {
             })
             .setDescription(err.message),
         ],
+        components: buildReloginComponents(err.message),
         flags: MessageFlags.Ephemeral,
       });
     }

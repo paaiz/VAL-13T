@@ -8,7 +8,7 @@ const {
   MessageFlags,
 } = require("discord.js");
 
-const { getBalances } = require("../../structures/valorant/util/Shop");
+const { getBalances, buildReloginComponents } = require("../../structures/valorant/util/Shop");
 const { getUserAccounts } = require("../../structures/valorant/Valorant");
 
 const buildBalancesEmbed = (userBalance, avatarUrl) =>
@@ -95,6 +95,7 @@ class BalancesCommand extends Command {
             })
             .setDescription(err.message),
         ],
+        components: buildReloginComponents(err.message),
         flags: MessageFlags.Ephemeral,
       });
     }

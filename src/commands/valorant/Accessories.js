@@ -7,7 +7,7 @@ const {
   ComponentType,
   MessageFlags,
 } = require("discord.js");
-const { getAccessoryStore } = require("../../structures/valorant/util/Shop");
+const { getAccessoryStore, buildReloginComponents } = require("../../structures/valorant/util/Shop");
 const { getUserAccounts } = require("../../structures/valorant/Valorant");
 const { promptAccountSwitch } = require("../../structures/valorant/util/AccountSwitcher");
 
@@ -194,6 +194,7 @@ module.exports = class extends Command {
             })
             .setDescription(err.message),
         ],
+        components: buildReloginComponents(err.message),
       });
     }
   }

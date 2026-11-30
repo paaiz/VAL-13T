@@ -7,7 +7,7 @@ const {
   ButtonStyle,
 } = require("discord.js");
 
-const { getDailyStore } = require("../../structures/valorant/util/Shop");
+const { getDailyStore, buildReloginComponents } = require("../../structures/valorant/util/Shop");
 const { generateDailyStoreImage } = require("../../structures/valorant/util/StoreDesign");
 const { getUser, getUserAccounts } = require("../../structures/valorant/Valorant");
 
@@ -105,7 +105,6 @@ class StoreCommand extends Command {
       });
     } catch (err) {
       this.client.logger.err(`[VALORANT-STORE] - ${err.message}`);
-      console.log(err);
       await interaction.followUp({
         embeds: [
           embed
@@ -115,6 +114,7 @@ class StoreCommand extends Command {
             })
             .setDescription(err.message),
         ],
+        components: buildReloginComponents(err.message),
       });
     }
   }

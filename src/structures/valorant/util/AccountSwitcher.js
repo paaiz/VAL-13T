@@ -15,6 +15,7 @@ const {
   getUserAccounts,
   setActiveAccount,
 } = require("../Valorant");
+const { buildReloginComponents } = require("./Shop");
 
 const buildAccountsSwitchContainer = (username, accList, disabled = false) => {
   const container = new ContainerBuilder()
@@ -137,6 +138,7 @@ const promptAccountSwitch = async (interaction, ownerId, onSwitched, errorTitle 
             })
             .setDescription(err.message),
         ],
+        components: buildReloginComponents(err.message),
         flags: MessageFlags.Ephemeral,
       });
     }
