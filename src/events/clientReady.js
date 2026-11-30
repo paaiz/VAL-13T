@@ -1,4 +1,8 @@
-const { ActivityType } = require("discord.js");
+const {
+  ActivityType,
+  ApplicationIntegrationType,
+  InteractionContextType,
+} = require("discord.js");
 const cron = require("node-cron");
 const Event = require("../structures/Event");
 const { loadWeaponSkins } = require("../structures/valorant/util/Cache");
@@ -103,6 +107,16 @@ module.exports = class extends Event {
         name: cmd.name,
         description: cmd.description,
         options: cmd.options,
+        integrationTypes: cmd.guildOnly
+          ? [ApplicationIntegrationType.GuildInstall]
+          : [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
+        contexts: cmd.guildOnly
+          ? [InteractionContextType.Guild]
+          : [
+              InteractionContextType.Guild,
+              InteractionContextType.BotDM,
+              InteractionContextType.PrivateChannel,
+            ],
       }));
 
     try {

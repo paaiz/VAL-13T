@@ -51,7 +51,15 @@ module.exports = class extends Event {
 
         try {
           const sender = interaction.user;
-          const location = interaction.guild ? "" : " (in DM)";
+          const isUserInstall =
+            typeof interaction.isUserIntegration === "function" && interaction.isUserIntegration();
+          const location = interaction.guild
+            ? isUserInstall
+              ? " (User Install in Guild)"
+              : ""
+            : interaction.guildId
+              ? " (User Install in External Guild)"
+              : " (in DM)";
           this.client.logger.cmd(`${sender.tag} [${sender.id}] Ran: /${command.name}${location}`);
         } catch (err) {
           console.log(err);
@@ -64,7 +72,7 @@ module.exports = class extends Event {
           });
         }
 
-        if (command.guildOnly && !interaction.guild) {
+        if (command.guildOnly && !interaction.guildId) {
           return interaction.reply({
             content: "Sorry, this command only works in a Discord Server!",
             flags: MessageFlags.Ephemeral,
@@ -78,14 +86,18 @@ module.exports = class extends Event {
           });
         }
 
-        if (interaction.guild) {
+        if (
+          interaction.guild &&
+          interaction.channel &&
+          interaction.member &&
+          !(typeof interaction.isUserIntegration === "function" && interaction.isUserIntegration())
+        ) {
           const userPermCheck = command.userPerms
             ? this.client.defaultPerms.add(command.userPerms)
             : this.client.defaultPerms;
-          if (userPermCheck) {
-            const missing = interaction.channel
-              .permissionsFor(interaction.member)
-              .missing(userPermCheck);
+          if (userPermCheck && typeof interaction.channel.permissionsFor === "function") {
+            const perms = interaction.channel.permissionsFor(interaction.member);
+            const missing = perms ? perms.missing(userPermCheck) : [];
             const grammarCheck = missing.length > 1 ? "s" : "";
             if (missing.length) {
               return interaction.reply({
@@ -106,7 +118,11 @@ module.exports = class extends Event {
         } catch (_) {}
         const trackedName = subcommand ? `/${command.name} ${subcommand}` : `/${command.name}`;
 
-        logCommandUsage(trackedName, interaction.user.id, interaction.guild?.id || null);
+        logCommandUsage(
+          trackedName,
+          interaction.user.id,
+          interaction.guildId || interaction.guild?.id || null,
+        );
 
         await command.run(
           interaction,

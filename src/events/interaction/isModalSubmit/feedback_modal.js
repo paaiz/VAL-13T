@@ -20,7 +20,11 @@ module.exports = class extends Interaction {
     const subject = interaction.fields.getTextInputValue("feedback_subject").trim();
     const content = interaction.fields.getTextInputValue("feedback_content").trim();
     const timestamp = Math.floor(Date.now() / 1000);
-    const location = interaction.guild ? "" : " (in DM)";
+    const location = interaction.guild
+      ? ""
+      : interaction.guildId
+        ? " (User Install in External Guild)"
+        : " (in DM)";
 
     this.client.logger.cmd(
       `${interaction.user.tag} [${interaction.user.id}] Submitted feedback: "${subject}"${location}`,
@@ -39,7 +43,9 @@ module.exports = class extends Interaction {
           name: "Guild Name",
           value: interaction.guild
             ? `${interaction.guild.name} (${interaction.guild.id})`
-            : "Direct Message (DM)",
+            : interaction.guildId
+              ? `External Server via User Install (${interaction.guildId})`
+              : "Direct Message (DM)",
         },
         {
           name: "User",
