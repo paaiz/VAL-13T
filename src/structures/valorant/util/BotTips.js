@@ -60,6 +60,13 @@ const BOT_TIPS = [
       "Wondering how much time you have left to finish your Battle Pass or climb ranked? Use **/season** anytime to check the current Act reset countdown—no login required!",
   },
   {
+    type: "Tip",
+    command: "vp-calculator",
+    title: "💡 Tip: Convert VP to Real Money",
+    description:
+      "Wondering how much **2,175 VP** costs in **USD**, **IDR**, or other currencies? Use **/vp-calculator** to check the exact value and the cheapest top-up package combination!",
+  },
+  {
     type: "Fun Fact",
     command: null,
     title: "🎲 Fun Fact: Daily Store Rotation",

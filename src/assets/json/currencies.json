@@ -1,0 +1,317 @@
+{
+  "USD": {
+    "code": "USD",
+    "name": "US Dollar ($)",
+    "emoji": "🇺🇸",
+    "symbol": "$",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 4.99 },
+      { "vp": 1000, "cost": 9.99 },
+      { "vp": 2050, "cost": 19.99 },
+      { "vp": 3650, "cost": 34.99 },
+      { "vp": 5350, "cost": 49.99 },
+      { "vp": 11000, "cost": 99.99 }
+    ]
+  },
+  "IDR": {
+    "code": "IDR",
+    "name": "Indonesian Rupiah (Rp)",
+    "emoji": "🇮🇩",
+    "symbol": "Rp ",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 56000 },
+      { "vp": 1000, "cost": 112000 },
+      { "vp": 2050, "cost": 224000 },
+      { "vp": 3650, "cost": 389000 },
+      { "vp": 5350, "cost": 559000 },
+      { "vp": 11000, "cost": 1099000 }
+    ]
+  },
+  "EUR": {
+    "code": "EUR",
+    "name": "Euro (€)",
+    "emoji": "🇪🇺",
+    "symbol": "€",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 4.99 },
+      { "vp": 1000, "cost": 9.99 },
+      { "vp": 2050, "cost": 19.99 },
+      { "vp": 3650, "cost": 34.99 },
+      { "vp": 5350, "cost": 49.99 },
+      { "vp": 11000, "cost": 99.99 }
+    ]
+  },
+  "GBP": {
+    "code": "GBP",
+    "name": "British Pound (£)",
+    "emoji": "🇬🇧",
+    "symbol": "£",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 4.49 },
+      { "vp": 1000, "cost": 8.99 },
+      { "vp": 2050, "cost": 17.99 },
+      { "vp": 3650, "cost": 31.49 },
+      { "vp": 5350, "cost": 44.99 },
+      { "vp": 11000, "cost": 89.99 }
+    ]
+  },
+  "MYR": {
+    "code": "MYR",
+    "name": "Malaysian Ringgit (RM)",
+    "emoji": "🇲🇾",
+    "symbol": "RM ",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 19.9 },
+      { "vp": 1000, "cost": 39.9 },
+      { "vp": 2050, "cost": 79.9 },
+      { "vp": 3650, "cost": 139.9 },
+      { "vp": 5350, "cost": 199.9 },
+      { "vp": 11000, "cost": 399.9 }
+    ]
+  },
+  "SGD": {
+    "code": "SGD",
+    "name": "Singapore Dollar (S$)",
+    "emoji": "🇸🇬",
+    "symbol": "S$",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 6.98 },
+      { "vp": 1000, "cost": 13.98 },
+      { "vp": 2050, "cost": 27.98 },
+      { "vp": 3650, "cost": 48.98 },
+      { "vp": 5350, "cost": 69.98 },
+      { "vp": 11000, "cost": 138.98 }
+    ]
+  },
+  "PHP": {
+    "code": "PHP",
+    "name": "Philippine Peso (₱)",
+    "emoji": "🇵🇭",
+    "symbol": "₱",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 249 },
+      { "vp": 1000, "cost": 499 },
+      { "vp": 2050, "cost": 999 },
+      { "vp": 3650, "cost": 1749 },
+      { "vp": 5350, "cost": 2499 },
+      { "vp": 11000, "cost": 4999 }
+    ]
+  },
+  "THB": {
+    "code": "THB",
+    "name": "Thai Baht (฿)",
+    "emoji": "🇹🇭",
+    "symbol": "฿",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 130 },
+      { "vp": 1000, "cost": 270 },
+      { "vp": 2050, "cost": 540 },
+      { "vp": 3650, "cost": 960 },
+      { "vp": 5350, "cost": 1370 },
+      { "vp": 11000, "cost": 2750 }
+    ]
+  },
+  "VND": {
+    "code": "VND",
+    "name": "Vietnamese Dong (₫)",
+    "emoji": "🇻🇳",
+    "symbol": "₫",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 115000 },
+      { "vp": 1000, "cost": 230000 },
+      { "vp": 2050, "cost": 455000 },
+      { "vp": 3650, "cost": 795000 },
+      { "vp": 5350, "cost": 1140000 },
+      { "vp": 11000, "cost": 2290000 }
+    ]
+  },
+  "JPY": {
+    "code": "JPY",
+    "name": "Japanese Yen (¥)",
+    "emoji": "🇯🇵",
+    "symbol": "¥",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 610 },
+      { "vp": 1000, "cost": 1220 },
+      { "vp": 2050, "cost": 2440 },
+      { "vp": 3650, "cost": 4280 },
+      { "vp": 5350, "cost": 6100 },
+      { "vp": 11000, "cost": 12000 }
+    ]
+  },
+  "KRW": {
+    "code": "KRW",
+    "name": "South Korean Won (₩)",
+    "emoji": "🇰🇷",
+    "symbol": "₩",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 5900 },
+      { "vp": 1000, "cost": 11900 },
+      { "vp": 2050, "cost": 23900 },
+      { "vp": 3650, "cost": 42000 },
+      { "vp": 5350, "cost": 59000 },
+      { "vp": 11000, "cost": 119000 }
+    ]
+  },
+  "INR": {
+    "code": "INR",
+    "name": "Indian Rupee (₹)",
+    "emoji": "🇮🇳",
+    "symbol": "₹",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 415 },
+      { "vp": 1000, "cost": 830 },
+      { "vp": 2050, "cost": 1660 },
+      { "vp": 3650, "cost": 2900 },
+      { "vp": 5350, "cost": 4150 },
+      { "vp": 11000, "cost": 8330 }
+    ]
+  },
+  "TWD": {
+    "code": "TWD",
+    "name": "New Taiwan Dollar (NT$)",
+    "emoji": "🇹🇼",
+    "symbol": "NT$",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 150 },
+      { "vp": 1000, "cost": 300 },
+      { "vp": 2050, "cost": 590 },
+      { "vp": 3650, "cost": 1050 },
+      { "vp": 5350, "cost": 1490 },
+      { "vp": 11000, "cost": 2990 }
+    ]
+  },
+  "HKD": {
+    "code": "HKD",
+    "name": "Hong Kong Dollar (HK$)",
+    "emoji": "🇭🇰",
+    "symbol": "HK$",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 38 },
+      { "vp": 1000, "cost": 78 },
+      { "vp": 2050, "cost": 158 },
+      { "vp": 3650, "cost": 268 },
+      { "vp": 5350, "cost": 388 },
+      { "vp": 11000, "cost": 788 }
+    ]
+  },
+  "AUD": {
+    "code": "AUD",
+    "name": "Australian Dollar (A$)",
+    "emoji": "🇦🇺",
+    "symbol": "A$",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 7.45 },
+      { "vp": 1000, "cost": 14.95 },
+      { "vp": 2050, "cost": 29.95 },
+      { "vp": 3650, "cost": 51.95 },
+      { "vp": 5350, "cost": 73.95 },
+      { "vp": 11000, "cost": 149.95 }
+    ]
+  },
+  "NZD": {
+    "code": "NZD",
+    "name": "New Zealand Dollar (NZ$)",
+    "emoji": "🇳🇿",
+    "symbol": "NZ$",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 7.99 },
+      { "vp": 1000, "cost": 16.49 },
+      { "vp": 2050, "cost": 32.99 },
+      { "vp": 3650, "cost": 56.99 },
+      { "vp": 5350, "cost": 81.99 },
+      { "vp": 11000, "cost": 164.99 }
+    ]
+  },
+  "CAD": {
+    "code": "CAD",
+    "name": "Canadian Dollar (CA$)",
+    "emoji": "🇨🇦",
+    "symbol": "CA$",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 6.99 },
+      { "vp": 1000, "cost": 13.99 },
+      { "vp": 2050, "cost": 27.99 },
+      { "vp": 3650, "cost": 47.99 },
+      { "vp": 5350, "cost": 69.99 },
+      { "vp": 11000, "cost": 139.99 }
+    ]
+  },
+  "BRL": {
+    "code": "BRL",
+    "name": "Brazilian Real (R$)",
+    "emoji": "🇧🇷",
+    "symbol": "R$ ",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 18.9 },
+      { "vp": 1000, "cost": 37.9 },
+      { "vp": 2050, "cost": 75.9 },
+      { "vp": 3650, "cost": 132.9 },
+      { "vp": 5350, "cost": 189.9 },
+      { "vp": 11000, "cost": 379.9 }
+    ]
+  },
+  "MXN": {
+    "code": "MXN",
+    "name": "Mexican Peso (MX$)",
+    "emoji": "🇲🇽",
+    "symbol": "MX$",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 99 },
+      { "vp": 1000, "cost": 199 },
+      { "vp": 2050, "cost": 399 },
+      { "vp": 3650, "cost": 699 },
+      { "vp": 5350, "cost": 999 },
+      { "vp": 11000, "cost": 1999 }
+    ]
+  },
+  "TRY": {
+    "code": "TRY",
+    "name": "Turkish Lira (₺)",
+    "emoji": "🇹🇷",
+    "symbol": "₺",
+    "decimals": 0,
+    "packs": [
+      { "vp": 475, "cost": 130 },
+      { "vp": 1000, "cost": 250 },
+      { "vp": 2050, "cost": 500 },
+      { "vp": 3650, "cost": 850 },
+      { "vp": 5350, "cost": 1200 },
+      { "vp": 11000, "cost": 2500 }
+    ]
+  },
+  "PLN": {
+    "code": "PLN",
+    "name": "Polish Zloty (zł)",
+    "emoji": "🇵🇱",
+    "symbol": "zł ",
+    "decimals": 2,
+    "packs": [
+      { "vp": 475, "cost": 21.99 },
+      { "vp": 1000, "cost": 43.99 },
+      { "vp": 2050, "cost": 89.99 },
+      { "vp": 3650, "cost": 154.99 },
+      { "vp": 5350, "cost": 219.99 },
+      { "vp": 11000, "cost": 439.99 }
+    ]
+  }
+}
