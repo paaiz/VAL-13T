@@ -4,13 +4,45 @@ const path = require("path");
 
 const skinTier = require("../../../assets/json/tier.json");
 const {
+  RIOT_AUTH_URL,
+  RIOT_SWITCH_AUTH_URL,
   getUser,
   reauthorizeUser,
   checkAccountStatus,
   getRiotVersionData,
 } = require("../Valorant");
-const { getAccountByPuuid, updateAccountSession } = require("../../database/Database");
+const {
+  getAccountByPuuid,
+  getFallbackAccounts,
+  updateAccountSession,
+} = require("../../database/Database");
 const { loadWeaponSkins, getCachedSkins } = require("./Cache");
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+
+const buildReloginComponents = (errMessage = "") => {
+  const msg = String(errMessage || "").toLowerCase();
+  const isAuthError =
+    msg.includes("not logged in") ||
+    msg.includes("session has expired") ||
+    msg.includes("bad_claims") ||
+    msg.includes("re-authenticate");
+
+  if (!isAuthError) return [];
+
+  return [
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Link Account").setURL(RIOT_AUTH_URL),
+      new ButtonBuilder()
+        .setStyle(ButtonStyle.Link)
+        .setLabel("Add Account")
+        .setURL(RIOT_SWITCH_AUTH_URL),
+      new ButtonBuilder()
+        .setStyle(ButtonStyle.Primary)
+        .setCustomId("open_login_modal")
+        .setLabel("Paste Redirect URL"),
+    ),
+  ];
+};
 
 const VP_UUID = "85ad13f7-3d1b-5128-9eb2-7cd8ee0b5741";
 const RP_UUID = "e59aa87c-4cbf-517a-5983-6e81511be9b7";
@@ -106,7 +138,10 @@ const requestWithReauth = async (id, requestFn, puuid = null) => {
       }
 
       // If token expired / bad claims, try to reauth once
-      if (!reauthAttempted && (errorCode === "BAD_CLAIMS" || httpStatus === 400 || httpStatus === 401)) {
+      if (
+        !reauthAttempted &&
+        (errorCode === "BAD_CLAIMS" || httpStatus === 400 || httpStatus === 401)
+      ) {
         reauthAttempted = true;
         const refreshedUser = await reauthorizeUser(id, { force: true, puuid: user.puuid });
         if (refreshedUser) {
@@ -212,21 +247,94 @@ const getDailyStore = async (id, puuid = null) => {
   return { ...skins, convertedStoreDuration };
 };
 
-/**
- * Retrieves active Featured Bundles for a user using Storefront v3 (POST).
- */
-const getFeaturedBundles = async (id) => {
-  const response = await requestWithReauth(id, (user, headers) =>
-    axios.post(
-      `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
-      {},
-      { headers },
-    ),
+let cachedFeaturedBundlePayload = null;
+let cachedFeaturedBundleFetchedAt = 0;
+const FEATURED_BUNDLE_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+
+const getValidCachedFeaturedBundle = () => {
+  if (!cachedFeaturedBundlePayload) return null;
+  if (Date.now() - cachedFeaturedBundleFetchedAt > FEATURED_BUNDLE_CACHE_TTL_MS) {
+    return null;
+  }
+  const rawBundles = cachedFeaturedBundlePayload?.Bundles?.length
+    ? cachedFeaturedBundlePayload.Bundles
+    : cachedFeaturedBundlePayload?.Bundle
+      ? [cachedFeaturedBundlePayload.Bundle]
+      : [];
+  if (!rawBundles.length) return null;
+
+  const elapsedSec = Math.floor((Date.now() - cachedFeaturedBundleFetchedAt) / 1000);
+  const allStillActive = rawBundles.every(
+    (b) => (b.DurationRemainingInSeconds || 0) - elapsedSec > 60,
   );
+  if (!allStillActive) return null;
 
-  recordStorePrices(response.data);
+  return {
+    payload: cachedFeaturedBundlePayload,
+    elapsedSec,
+  };
+};
 
-  const featured = response.data["FeaturedBundle"];
+/**
+ * Retrieves active Featured Bundles using Storefront v3 (POST).
+ * Works without requiring the caller to be logged in by using cached bundle data
+ * or falling back to any active session in the database.
+ */
+const getFeaturedBundles = async (id, fallbackUsername = "Valorant Player") => {
+  const callerUser = id ? getUser(id) : null;
+  const displayUsername = callerUser?.username || fallbackUsername;
+
+  let featured = null;
+  let elapsedSec = 0;
+
+  const cached = getValidCachedFeaturedBundle();
+  if (cached) {
+    featured = cached.payload;
+    elapsedSec = cached.elapsedSec;
+  } else {
+    let response = null;
+
+    if (callerUser) {
+      response = await requestWithReauth(id, (user, headers) =>
+        axios.post(
+          `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
+          {},
+          { headers },
+        ),
+      ).catch(() => null);
+    }
+
+    if (!response) {
+      const candidates = getFallbackAccounts();
+      for (const acc of candidates) {
+        if (callerUser && acc.userId === callerUser.userId && acc.puuid === callerUser.puuid) {
+          continue;
+        }
+        response = await requestWithReauth(
+          acc.userId,
+          (user, headers) =>
+            axios.post(
+              `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
+              {},
+              { headers },
+            ),
+          acc.puuid,
+        ).catch(() => null);
+
+        if (response?.data?.FeaturedBundle) break;
+      }
+    }
+
+    if (!response?.data) {
+      throw new ValorantShopError(
+        "Could not fetch Featured Bundles from Valorant servers right now. Please try again later!",
+      );
+    }
+
+    recordStorePrices(response.data);
+    featured = response.data["FeaturedBundle"];
+  }
+
   const rawBundles = featured?.Bundles?.length
     ? featured.Bundles
     : featured?.Bundle
@@ -242,7 +350,8 @@ const getFeaturedBundles = async (id) => {
   const bundles = [];
   for (const b of rawBundles) {
     const bundleUuid = b.DataAssetID;
-    const expiresAt = Math.floor(Date.now() / 1000) + (b.DurationRemainingInSeconds || 0);
+    const remainingSec = Math.max(0, (b.DurationRemainingInSeconds || 0) - elapsedSec);
+    const expiresAt = Math.floor(Date.now() / 1000) + remainingSec;
     const rawItems = Array.isArray(b.Items) ? b.Items : [];
 
     const basePrice =
@@ -324,8 +433,7 @@ const getFeaturedBundles = async (id) => {
     });
   }
 
-  const user = getUser(id);
-  return { username: user.username, bundles };
+  return { username: displayUsername, bundles };
 };
 
 /**
@@ -510,6 +618,10 @@ const loadPricesFromDisk = () => {
 
 const recordStorePrices = (storefrontData) => {
   if (!storefrontData || typeof storefrontData !== "object") return;
+  if (storefrontData.FeaturedBundle) {
+    cachedFeaturedBundlePayload = storefrontData.FeaturedBundle;
+    cachedFeaturedBundleFetchedAt = Date.now();
+  }
   const cache = loadPricesFromDisk();
   let changed = false;
 
@@ -577,5 +689,6 @@ module.exports = {
   getBalances,
   getOfferPrices,
   getTierIMG,
+  buildReloginComponents,
   ValorantShopError,
 };

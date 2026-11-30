@@ -12,6 +12,12 @@ const stmtGetAllAccounts = db.prepare(`
   WHERE user_id = ?
   ORDER BY rowid ASC
 `);
+const stmtGetFallbackAccounts = db.prepare(`
+  SELECT * FROM accounts
+  WHERE refresh_token IS NOT NULL OR ssid_cookie IS NOT NULL
+  ORDER BY updated_at DESC
+  LIMIT 15
+`);
 const stmtGetAccountByPuuid = db.prepare(`
   SELECT * FROM accounts
   WHERE user_id = ? AND puuid = ?
@@ -115,6 +121,11 @@ const getUserAccounts = (userId) => {
   return rows.map(formatAccountRow).filter(Boolean);
 };
 
+const getFallbackAccounts = () => {
+  const rows = stmtGetFallbackAccounts.all();
+  return rows.map(formatAccountRow).filter(Boolean);
+};
+
 const saveUser = (userId, userObj) => {
   const uid = String(userId);
   if (!userObj || !userObj.puuid) return;
@@ -198,6 +209,7 @@ module.exports = {
   getUser,
   getAccountByPuuid,
   getUserAccounts,
+  getFallbackAccounts,
   saveUser,
   updateAccountSession,
   setActiveAccount,
