@@ -88,6 +88,14 @@ const BOT_TIPS = [
       "Have an idea for a new feature, found a bug, or want to share your thoughts? Use **/feedback** to send a message directly to the developer or join our Support Server below!",
     showSupportButton: true,
   },
+  {
+    type: "Tip",
+    command: null,
+    title: "❤️ Support VAL-13T's Server Costs",
+    description:
+      "Enjoying **VAL-13T**? You can help keep the bot running 24/7 by supporting us on **SociaBuzz**—supports international payments (Visa, Mastercard, PayPal) & local QRIS/e-wallets!",
+    showDonateButton: true,
+  },
 ];
 
 /**
@@ -117,6 +125,17 @@ async function maybeSendRandomTip(interaction, executedCommandName) {
             .setStyle(ButtonStyle.Link)
             .setLabel("Support Server")
             .setURL(links.supportInvite),
+        ),
+      );
+    }
+    const donateUrl = links?.donate || "https://sociabuzz.com/val13t";
+    if (chosen.showDonateButton && donateUrl) {
+      components.push(
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setStyle(ButtonStyle.Link)
+            .setLabel("Support VAL-13T")
+            .setURL(donateUrl),
         ),
       );
     }

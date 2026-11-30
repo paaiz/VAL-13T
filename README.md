@@ -169,9 +169,9 @@ npm install
      },
      "defaultPerms": ["SEND_MESSAGES", "VIEW_CHANNEL"],
      "links": {
-       "botInvite": "https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=277025770560&scope=bot%20applications.commands",
+       "botInvite": "https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=380096&scope=bot%20applications.commands",
        "supportInvite": "https://discord.gg/your_server",
-       "saweria": "https://saweria.co/your_profile"
+       "donate": "https://sociabuzz.com/val13t"
      }
    }
    ```

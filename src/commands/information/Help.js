@@ -61,7 +61,7 @@ module.exports = class extends Command {
 					{
 						name: 'Useful Links',
 						value: [
-							`[Invite Me!](${links.botInvite}) | [Support Server](${links.supportInvite}) | [Support Me!](${links.saweria})`,
+							`[Invite Me!](${links.botInvite}) | [Support Server](${links.supportInvite}) | [Support Me!](${links.donate || 'https://sociabuzz.com/val13t'})`,
 							'',
 							'To see my slash commands, click the select menu below!',
 						].join('\n'),
