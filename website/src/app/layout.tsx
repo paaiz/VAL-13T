@@ -77,6 +77,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    google: "8xi7wPYCsC75uSHA_8diTeElOds5p4_TrbdorY4YBHY",
+  },
 };
 
 export default function RootLayout({
