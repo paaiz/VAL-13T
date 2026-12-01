@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #2c2d32;
+  --surface: #232428;
+  --surface-elevated: #1e1f22;
+  --border: rgba(255, 255, 255, 0.08);
+  --accent: #ff4655;
+  --accent-soft: #ff7b86;
+  --muted: #b5bac1;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #2c2d32;
+  color: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 70, 85, 0.55) #232428;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #232428;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 70, 85, 0.55);
+  border-radius: 9999px;
+  border: 2px solid #232428;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff4655;
+}
+
+body {
+  background-color: #2c2d32;
+  color: #ffffff;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+@keyframes fadeUpBlur {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-hero {
+  animation: fadeUpBlur 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-delay-1 {
+  animation: fadeUpBlur 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.animate-hero-delay-2 {
+  animation: fadeUpBlur 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.animate-hero-delay-3 {
+  animation: fadeUpBlur 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.bento-card {
+  background-color: #232428;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.bento-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.support-btn-glow {
+  box-shadow: 0 10px 28px -8px rgba(255, 70, 85, 0.5);
+}
+
+.support-btn-glow:hover {
+  box-shadow: 0 14px 34px -6px rgba(255, 70, 85, 0.72);
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 70, 85, 0.18) 50%,
+    transparent 100%
+  );
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  transform: translateX(120%) skewX(-20deg);
+}
