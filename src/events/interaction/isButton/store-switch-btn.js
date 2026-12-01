@@ -13,7 +13,7 @@ module.exports = class extends Interaction {
     await promptAccountSwitch(
       interaction,
       ownerId,
-      async (selectedPuuid, accounts) => {
+      async (selectedPuuid, accounts, switchInter) => {
         const nextStore = await getDailyStore(interaction.user.id, selectedPuuid);
         const nextImage = await generateDailyStoreImage(nextStore);
         const nextUser = getUser(interaction.user.id);
@@ -30,12 +30,24 @@ module.exports = class extends Interaction {
           interaction.user.id,
         );
 
-        await storeMessage.edit({
-          embeds: [nextEmbed],
-          files: [nextImage],
-          attachments: [],
-          components: nextComponents,
-        });
+        const edited = await storeMessage
+          ?.edit({
+            embeds: [nextEmbed],
+            files: [nextImage],
+            attachments: [],
+            components: nextComponents,
+          })
+          .catch(() => null);
+
+        // In User Install / external DM contexts, the bot cannot edit the channel message directly (Missing Access).
+        // Fall back to sending the switched account's store via the interaction webhook.
+        if (!edited) {
+          await switchInter.followUp({
+            embeds: [nextEmbed],
+            files: [nextImage],
+            components: nextComponents,
+          });
+        }
       },
       "Store Status: ERROR",
     );

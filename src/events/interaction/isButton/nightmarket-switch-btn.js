@@ -13,7 +13,7 @@ module.exports = class extends Interaction {
     await promptAccountSwitch(
       interaction,
       ownerId,
-      async (_selectedPuuid, accounts) => {
+      async (_selectedPuuid, accounts, switchInter) => {
         const nextStore = await getNightmarket(interaction.user.id);
         const nextImage = await genetareNightMarketImage(nextStore);
         const nextUser = getUser(interaction.user.id);
@@ -30,12 +30,22 @@ module.exports = class extends Interaction {
           interaction.user.id,
         );
 
-        await targetMessage.edit({
-          embeds: [nextEmbed],
-          files: [nextImage],
-          attachments: [],
-          components: nextComponents,
-        });
+        const edited = await targetMessage
+          ?.edit({
+            embeds: [nextEmbed],
+            files: [nextImage],
+            attachments: [],
+            components: nextComponents,
+          })
+          .catch(() => null);
+
+        if (!edited) {
+          await switchInter.followUp({
+            embeds: [nextEmbed],
+            files: [nextImage],
+            components: nextComponents,
+          });
+        }
       },
       "Nightmarket Status: ERROR",
     );
