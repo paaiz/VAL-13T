@@ -43,15 +43,18 @@ module.exports = class extends Event {
       { timezone: "Asia/Jakarta" }
     );
 
-    // Auto catch-up: if bot starts/restarts past 07:00 WIB and today's notifications haven't completed yet
+    // Auto catch-up: if bot starts/restarts past 07:02 WIB and today's notifications haven't completed yet
+    // (Wait past 07:02 WIB so startup catch-up never collides with the 07:01 WIB cron job)
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone: "Asia/Jakarta",
       hour: "numeric",
+      minute: "numeric",
       hour12: false,
     }).formatToParts(new Date());
     const currentHourWIB = parseInt(parts.find((p) => p.type === "hour")?.value ?? "0", 10);
+    const currentMinuteWIB = parseInt(parts.find((p) => p.type === "minute")?.value ?? "0", 10);
 
-    if (currentHourWIB >= 7) {
+    if (currentHourWIB > 7 || (currentHourWIB === 7 && currentMinuteWIB >= 2)) {
       setTimeout(async () => {
         try {
           this.client.logger.ready("[NOTIFIER] Checking if today's store notifications were delivered...");

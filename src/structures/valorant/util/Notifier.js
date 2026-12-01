@@ -19,6 +19,8 @@ const VALORANT_EMOJI = "<:valorant_logo:965476928930852864>";
 const NOTIFIER_CONCURRENCY = 4;
 const WORKER_COOLDOWN_MS = 400;
 
+let isNotifierRunning = false;
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const getJakartaDateString = () => {
@@ -438,6 +440,14 @@ const processQueuedAccount = async (client, account, workerNum = 1) => {
  */
 const runDailyStoreNotifications = async (client, { force = false } = {}) => {
   const todayStr = getJakartaDateString();
+
+  if (isNotifierRunning) {
+    client.logger.warn(
+      `[NOTIFIER] Daily store check is already in progress. Skipping duplicate trigger.`,
+    );
+    return { skipped: true, todayStr, sentCount: 0, results: [] };
+  }
+
   const lastRun = getSystemSetting("last_store_notified_date");
 
   if (!force && lastRun === todayStr) {
@@ -447,52 +457,57 @@ const runDailyStoreNotifications = async (client, { force = false } = {}) => {
     return { skipped: true, todayStr, sentCount: 0, results: [] };
   }
 
-  const accounts = getAllAutoCheckAccounts();
-  if (!accounts.length) {
-    setSystemSetting("last_store_notified_date", todayStr);
-    return { skipped: false, todayStr, sentCount: 0, results: [] };
-  }
-
-  const startTime = Date.now();
-  const workerCount = Math.min(NOTIFIER_CONCURRENCY, accounts.length);
-
-  client.logger.ready(
-    `[NOTIFIER] Running daily store check for ${accounts.length} account(s) (${todayStr}) using ${workerCount} parallel worker(s)...`,
-  );
-
-  const results = new Array(accounts.length);
-  let queueIndex = 0;
-
-  const runWorker = async (workerId) => {
-    // Stagger initial worker start slightly (0ms, 200ms, 400ms, 600ms) to avoid a burst on Riot Auth
-    if (workerId > 0) {
-      await wait(workerId * 200);
+  isNotifierRunning = true;
+  try {
+    const accounts = getAllAutoCheckAccounts();
+    if (!accounts.length) {
+      setSystemSetting("last_store_notified_date", todayStr);
+      return { skipped: false, todayStr, sentCount: 0, results: [] };
     }
 
-    while (queueIndex < accounts.length) {
-      const currentIdx = queueIndex++;
-      const account = accounts[currentIdx];
+    const startTime = Date.now();
+    const workerCount = Math.min(NOTIFIER_CONCURRENCY, accounts.length);
 
-      const result = await processQueuedAccount(client, account, workerId + 1);
-      results[currentIdx] = result;
+    client.logger.ready(
+      `[NOTIFIER] Running daily store check for ${accounts.length} account(s) (${todayStr}) using ${workerCount} parallel worker(s)...`,
+    );
 
-      if (queueIndex < accounts.length) {
-        await wait(WORKER_COOLDOWN_MS);
+    const results = new Array(accounts.length);
+    let queueIndex = 0;
+
+    const runWorker = async (workerId) => {
+      // Stagger initial worker start slightly (0ms, 200ms, 400ms, 600ms) to avoid a burst on Riot Auth
+      if (workerId > 0) {
+        await wait(workerId * 200);
       }
-    }
-  };
 
-  await Promise.all(Array.from({ length: workerCount }, (_, idx) => runWorker(idx)));
+      while (queueIndex < accounts.length) {
+        const currentIdx = queueIndex++;
+        const account = accounts[currentIdx];
 
-  const sentCount = results.filter((r) => r?.sent).length;
-  const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
+        const result = await processQueuedAccount(client, account, workerId + 1);
+        results[currentIdx] = result;
 
-  setSystemSetting("last_store_notified_date", todayStr);
-  client.logger.ready(
-    `[NOTIFIER] Completed daily store check in ${elapsedSec}s! Sent ${sentCount} DM notification(s) for ${todayStr}.`,
-  );
+        if (queueIndex < accounts.length) {
+          await wait(WORKER_COOLDOWN_MS);
+        }
+      }
+    };
 
-  return { skipped: false, todayStr, sentCount, results };
+    await Promise.all(Array.from({ length: workerCount }, (_, idx) => runWorker(idx)));
+
+    const sentCount = results.filter((r) => r?.sent).length;
+    const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
+
+    setSystemSetting("last_store_notified_date", todayStr);
+    client.logger.ready(
+      `[NOTIFIER] Completed daily store check in ${elapsedSec}s! Sent ${sentCount} DM notification(s) for ${todayStr}.`,
+    );
+
+    return { skipped: false, todayStr, sentCount, results };
+  } finally {
+    isNotifierRunning = false;
+  }
 };
 
 module.exports = {
