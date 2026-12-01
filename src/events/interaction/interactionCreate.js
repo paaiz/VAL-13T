@@ -132,6 +132,14 @@ module.exports = class extends Event {
 
         await maybeSendRandomTip(interaction, command.name);
       } catch (err) {
+        // Ignore expired or already-acknowledged Discord interactions so they never crash the client
+        if (err?.code === 10062 || err?.code === 40060) {
+          this.client.logger.warn(
+            `[INTERACTION] /${interaction.commandName} expired or already acknowledged (code ${err.code}).`,
+          );
+          return;
+        }
+
         console.log(err);
 
         const errorPayload = {
@@ -139,9 +147,9 @@ module.exports = class extends Event {
           flags: MessageFlags.Ephemeral,
         };
         if (interaction.deferred || interaction.replied) {
-          return interaction.followUp(errorPayload);
+          return interaction.followUp(errorPayload).catch(() => null);
         }
-        return interaction.reply(errorPayload);
+        return interaction.reply(errorPayload).catch(() => null);
       }
       return;
     }
