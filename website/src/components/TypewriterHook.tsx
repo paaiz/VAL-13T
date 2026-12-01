@@ -44,11 +44,11 @@ export default function TypewriterHook({
   }, [text, phase, phraseIndex, phrases, typingSpeed, deletingSpeed, pauseMs]);
 
   return (
-    <span className="inline-flex items-baseline text-[#ff4655]">
-      <span>{text}</span>
+    <span className="inline text-[#ff4655]">
+      {text}
       <span
         aria-hidden="true"
-        className="ml-0.5 inline-block h-[0.88em] w-[3px] translate-y-[0.06em] animate-pulse rounded-full bg-[#ff4655]"
+        className="ml-1 inline-block h-[0.82em] w-[3px] align-[-0.08em] animate-pulse rounded-full bg-[#ff4655]"
       />
     </span>
   );
