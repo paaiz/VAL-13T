@@ -47,7 +47,7 @@ export default function FaqAccordion() {
           <div
             key={item.question}
             className={`overflow-hidden rounded-xl border bg-[#232428] transition-colors duration-200 ${
-              isOpen ? "border-[#ff4655]/40" : "border-white/[0.08] hover:border-white/[0.16]"
+              isOpen ? "border-[#ff4655]/40" : "border-white/8 hover:border-white/16"
             }`}
           >
             <button
@@ -72,7 +72,7 @@ export default function FaqAccordion() {
               }`}
             >
               <div className="overflow-hidden">
-                <p className="border-t border-white/[0.06] px-5 pt-3.5 pb-4 text-sm leading-relaxed text-[#b5bac1]">
+                <p className="border-t border-white/6 px-5 pt-3.5 pb-4 text-sm leading-relaxed text-[#b5bac1]">
                   {item.answer}
                 </p>
               </div>

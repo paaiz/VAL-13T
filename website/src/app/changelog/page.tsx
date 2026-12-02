@@ -229,7 +229,7 @@ export default async function ChangelogPage() {
         </p>
 
         {releases.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-white/[0.08] bg-[#232428] px-6 py-14 text-center">
+          <div className="mt-10 rounded-2xl border border-white/8 bg-[#232428] px-6 py-14 text-center">
             <p className="text-sm font-medium text-[#b5bac1]">No changelog yet.</p>
           </div>
         ) : (
@@ -237,9 +237,9 @@ export default async function ChangelogPage() {
             {releases.map((release) => (
               <article
                 key={release.version}
-                className="rounded-2xl border border-white/[0.08] bg-[#232428] p-6 sm:p-7"
+                className="rounded-2xl border border-white/8 bg-[#232428] p-6 sm:p-7"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/6 pb-4">
                   <div className="flex items-center gap-2.5">
                     <span className="rounded-full bg-[#ff4655]/15 px-3 py-0.5 font-mono text-xs font-semibold text-[#ff7b86]">
                       {release.version}

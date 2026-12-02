@@ -67,7 +67,7 @@ export default function GuidePage() {
               2. Login vs No-Login Commands
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/[0.08] bg-[#232428] p-5">
+              <div className="rounded-2xl border border-white/8 bg-[#232428] p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                   Requires /login
                 </p>
@@ -94,7 +94,7 @@ export default function GuidePage() {
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-white/[0.08] bg-[#232428] p-5">
+              <div className="rounded-2xl border border-white/8 bg-[#232428] p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
                   No Login Required
                 </p>
@@ -133,7 +133,7 @@ export default function GuidePage() {
               you can use VAL-13T slash commands anywhere on Discord, including DMs, Group DMs, and
               servers where the bot is not installed.
             </p>
-            <div className="rounded-2xl border border-white/[0.08] bg-[#232428] p-4 text-sm text-[#dbdee1]">
+            <div className="rounded-2xl border border-white/8 bg-[#232428] p-4 text-sm text-[#dbdee1]">
               <strong className="text-white">Good to know for 07:00 AM Auto-DMs:</strong> Discord
               only allows bots to initiate scheduled DMs if you share at least one mutual server
               with the bot. If you use <strong className="text-white">Add to My Apps</strong> and
@@ -178,7 +178,7 @@ export default function GuidePage() {
             </ul>
           </section>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#232428] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/8 bg-[#232428] p-6">
             <div>
               <p className="text-sm font-semibold text-white">Have more questions?</p>
               <p className="mt-1 text-xs text-[#b5bac1]">

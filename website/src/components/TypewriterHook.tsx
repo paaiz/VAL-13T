@@ -48,7 +48,7 @@ export default function TypewriterHook({
       {text}
       <span
         aria-hidden="true"
-        className="ml-1 inline-block h-[0.82em] w-[3px] align-[-0.08em] animate-pulse rounded-full bg-[#ff4655]"
+        className="ml-1 inline-block h-[0.82em] w-0.75 align-[-0.08em] animate-pulse rounded-full bg-[#ff4655]"
       />
     </span>
   );

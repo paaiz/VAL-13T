@@ -99,9 +99,9 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
 
   return (
     <>
-    <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#313338] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.65)]">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#313338] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.65)]">
       <div className="relative border-b border-[#1e1f22] bg-[#2b2d31] md:hidden">
-        <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5 pr-12 scrollbar-none [&::-webkit-scrollbar]:hidden">
           {CHANNELS.map((ch) => (
             <button
               key={ch.id}
@@ -120,22 +120,22 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#2b2d31] via-[#2b2d31]/55 to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-[#2b2d31] via-[#2b2d31]/55 to-transparent"
         />
       </div>
 
-      <div className="flex min-h-[540px]">
-        <aside className="hidden w-[66px] shrink-0 flex-col items-center gap-2.5 bg-[#1e1f22] py-3 md:flex">
+      <div className="flex min-h-135">
+        <aside className="hidden w-16.5 shrink-0 flex-col items-center gap-2.5 bg-[#1e1f22] py-3 md:flex">
           <div className="flex h-11 w-11 items-center justify-center rounded-[22px] bg-[#313338] text-[#dbdee1]">
             <Sparkles className="h-5 w-5" />
           </div>
-          <div className="h-[2px] w-8 rounded-full bg-[#35363c]" />
+          <div className="h-0.5 w-8 rounded-full bg-[#35363c]" />
           <div className="relative flex items-center justify-center">
-            <span className="absolute -left-[11px] h-9 w-1 rounded-r-full bg-white" />
+            <span className="absolute -left-2.75 h-9 w-1 rounded-r-full bg-white" />
             <img
               src={assetPath("/logo.png")}
               alt="VAL-13T Server"
-              className="h-11 w-11 rounded-[16px] border border-white/10"
+              className="h-11 w-11 rounded-2xl border border-white/10"
             />
           </div>
           <div className="flex h-11 w-11 items-center justify-center rounded-[22px] bg-[#313338] text-emerald-400">
@@ -143,7 +143,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
           </div>
         </aside>
 
-        <aside className="hidden w-[224px] shrink-0 flex-col justify-between bg-[#2b2d31] md:flex">
+        <aside className="hidden w-56 shrink-0 flex-col justify-between bg-[#2b2d31] md:flex">
           <div>
             <div className="flex h-12 items-center justify-between border-b border-[#1e1f22] px-4">
               <span className="text-sm font-semibold text-white">VAL-13T HQ</span>
@@ -204,7 +204,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
             <div className="flex min-w-0 items-center gap-2">
               <Hash className="h-5 w-5 shrink-0 text-[#80848e]" />
               <span className="text-sm font-semibold text-white">{current.name}</span>
-              <span className="hidden h-4 w-[1px] bg-white/10 lg:block" />
+              <span className="hidden h-4 w-px bg-white/10 lg:block" />
               <span className="hidden truncate text-xs text-[#949ba4] lg:block">
                 {lang === "en" ? current.topicEn : current.topicId}
               </span>
@@ -239,15 +239,15 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-white">VAL-13T</span>
                   <span className="inline-flex items-center gap-0.5 rounded bg-[#5865f2] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white">
-                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                    <Check className="h-2.5 w-2.5 stroke-3" />
                     APP
                   </span>
                   <span className="text-[11px] text-[#949ba4]">Today at 07:01 AM</span>
                 </div>
 
                 {activeChannel === "store" && (
-                  <div className="mt-2 max-w-[530px] space-y-2.5">
-                    <div className="overflow-hidden rounded-[4px] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-3.5">
+                  <div className="mt-2 max-w-132.5 space-y-2.5">
+                    <div className="overflow-hidden rounded-sm border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-3.5">
                       <div className="flex items-center gap-2">
                         <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#ff4655] text-[10px] font-bold text-white">
                           K
@@ -273,7 +273,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                         <img
                           src={assetPath("/images/store-demo.png")}
                           alt="Daily Store Canvas"
-                          className="block w-full select-none rounded-md transition-transform duration-200 group-hover:scale-[1.01]"
+                          className="block w-full select-none rounded-md transition-transform duration-200 group-hover:scale-101"
                         />
                         <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
                           <ZoomIn className="h-3 w-3" /> Expand
@@ -286,14 +286,14 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between rounded-[4px] border border-[#1e1f22] bg-[#1e1f22] px-3 py-2 text-xs text-[#b5bac1]">
+                      <div className="flex items-center justify-between rounded-sm border border-[#1e1f22] bg-[#1e1f22] px-3 py-2 text-xs text-[#b5bac1]">
                         <span className="inline-flex items-center gap-2">
                           <Film className="h-3.5 w-3.5 text-[#ff7b86]" />
                           Select a skin to watch upgrade video...
                         </span>
                         <ChevronDown className="h-4 w-4" />
                       </div>
-                      <div className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#248046] px-3.5 py-1.5 text-xs font-medium text-white">
+                      <div className="inline-flex items-center gap-1.5 rounded-sm bg-[#248046] px-3.5 py-1.5 text-xs font-medium text-white">
                         <RefreshCw className="h-3.5 w-3.5" />
                         Switch Account
                       </div>
@@ -302,8 +302,8 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                 )}
 
                 {activeChannel === "nightmarket" && (
-                  <div className="mt-2 max-w-[560px] space-y-2.5">
-                    <div className="overflow-hidden rounded-[4px] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-3.5">
+                  <div className="mt-2 max-w-140 space-y-2.5">
+                    <div className="overflow-hidden rounded-sm border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-3.5">
                       <div className="flex items-center gap-2">
                         <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#ff4655] text-[10px] font-bold text-white">
                           K
@@ -329,7 +329,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                         <img
                           src={assetPath("/images/nightmarket-demo.png")}
                           alt="Night Market Canvas"
-                          className="block w-full select-none rounded-md transition-transform duration-200 group-hover:scale-[1.01]"
+                          className="block w-full select-none rounded-md transition-transform duration-200 group-hover:scale-101"
                         />
                         <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
                           <ZoomIn className="h-3 w-3" /> Expand
@@ -341,7 +341,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                       </p>
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#248046] px-3.5 py-1.5 text-xs font-medium text-white">
+                    <div className="inline-flex items-center gap-1.5 rounded-sm bg-[#248046] px-3.5 py-1.5 text-xs font-medium text-white">
                       <RefreshCw className="h-3.5 w-3.5" />
                       Switch Account
                     </div>
@@ -349,12 +349,12 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                 )}
 
                 {activeChannel === "vp" && (
-                  <div className="mt-2 max-w-[520px] space-y-2.5">
-                    <div className="rounded-lg border border-white/[0.08] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-4">
+                  <div className="mt-2 max-w-130 space-y-2.5">
+                    <div className="rounded-lg border border-white/8 border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-4">
                       <p className="text-sm font-semibold text-white">
                         VP Calculator · 2,175 VP ({selectedCurrency.flag} {selectedCurrency.code})
                       </p>
-                      <div className="my-3 h-[1px] bg-white/[0.07]" />
+                      <div className="my-3 h-px bg-white/7" />
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div className="rounded-md bg-[#232428] p-3">
                           <p className="text-[11px] text-[#949ba4]">Estimated Value</p>
@@ -375,7 +375,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                           <p className="mt-0.5 text-[10px] text-[#b5bac1]">{selectedCurrency.packs}</p>
                         </div>
                       </div>
-                      <div className="my-3 h-[1px] bg-white/[0.07]" />
+                      <div className="my-3 h-px bg-white/7" />
                       <div className="flex flex-wrap items-center gap-1.5">
                         {VP_DEMO_CURRENCIES.map((cur) => {
                           const active = cur.code === selectedCurrency.code;
@@ -384,7 +384,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                               key={cur.code}
                               type="button"
                               onClick={() => setSelectedCurrency(cur)}
-                              className={`cursor-pointer inline-flex items-center gap-1 rounded-[4px] px-2.5 py-1 text-xs font-medium transition-colors ${
+                              className={`cursor-pointer inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${
                                 active
                                   ? "bg-[#5865f2] text-white"
                                   : "bg-[#1e1f22] text-[#dbdee1] hover:bg-[#383a40]"
@@ -402,8 +402,8 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                 )}
 
                 {activeChannel === "wishlist" && (
-                  <div className="mt-2 max-w-[490px]">
-                    <div className="rounded-[4px] border-l-4 border-l-[#23a55a] bg-[#2b2d31] p-4">
+                  <div className="mt-2 max-w-122.5">
+                    <div className="rounded-sm border-l-4 border-l-[#23a55a] bg-[#2b2d31] p-4">
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#23a55a]">
@@ -434,8 +434,8 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                 )}
 
                 {activeChannel === "skin" && (
-                  <div className="mt-2 max-w-[500px] space-y-2.5">
-                    <div className="rounded-[4px] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-4">
+                  <div className="mt-2 max-w-125 space-y-2.5">
+                    <div className="rounded-sm border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-4">
                       <p className="text-sm font-semibold text-white">
                         Kuronami Vandal ({CHROMAS[selectedChroma].name})
                       </p>
@@ -457,7 +457,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                           key={c.name}
                           type="button"
                           onClick={() => setSelectedChroma(idx)}
-                          className={`cursor-pointer inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          className={`cursor-pointer inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium transition-colors ${
                             selectedChroma === idx
                               ? "bg-[#5865f2] text-white"
                               : "bg-[#4e5058] text-white hover:bg-[#5c5f69]"
@@ -467,11 +467,11 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                           {c.name}
                         </button>
                       ))}
-                      <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#248046] px-3 py-1.5 text-xs font-medium text-white">
+                      <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#248046] px-3 py-1.5 text-xs font-medium text-white">
                         <Heart className="h-3.5 w-3.5" />
                         Add to Wishlist
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#4e5058] px-3 py-1.5 text-xs font-medium text-white">
+                      <span className="inline-flex items-center gap-1 rounded-sm bg-[#4e5058] px-3 py-1.5 text-xs font-medium text-white">
                         <Play className="h-3 w-3 fill-white" />
                         Level 4 Video
                       </span>

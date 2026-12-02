@@ -86,7 +86,7 @@ export default function FaqPage() {
           <FaqAccordion />
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#232428] p-6">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/8 bg-[#232428] p-6">
           <div>
             <p className="text-sm font-semibold text-white">Still have a question?</p>
             <p className="mt-1 text-xs text-[#b5bac1]">
@@ -96,7 +96,7 @@ export default function FaqPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/guide"
-              className="rounded-xl border border-white/[0.12] bg-[#1e1f22] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-[#ff4655]/50"
+              className="rounded-xl border border-white/12 bg-[#1e1f22] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-[#ff4655]/50"
             >
               Read Guide
             </Link>

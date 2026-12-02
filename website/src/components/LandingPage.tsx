@@ -170,7 +170,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#2C2D32] text-white">
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#2C2D32]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/7 bg-[#2C2D32]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link
             href="/"
@@ -204,7 +204,7 @@ export default function LandingPage() {
                 >
                   {item.label}
                   <span
-                    className={`absolute right-0 -bottom-0.5 left-0 h-[2px] rounded-full bg-[#ff4655] transition-all duration-300 ${
+                    className={`absolute right-0 -bottom-0.5 left-0 h-0.5 rounded-full bg-[#ff4655] transition-all duration-300 ${
                       isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
                     }`}
                   />
@@ -218,7 +218,7 @@ export default function LandingPage() {
               href={LINKS.installUniversal}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-shimmer hidden rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_-4px_rgba(255,70,85,0.45)] active:scale-[0.97] sm:inline-block"
+              className="btn-shimmer hidden rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_-4px_rgba(255,70,85,0.45)] active:scale-97 sm:inline-block"
             >
               {t.nav.cta}
             </a>
@@ -227,7 +227,7 @@ export default function LandingPage() {
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileMenuOpen(true)}
-              className="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.1] bg-[#232428] text-white transition-all duration-200 hover:border-[#ff4655]/50 hover:bg-[#1e1f22] active:scale-95 md:hidden"
+              className="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#232428] text-white transition-all duration-200 hover:border-[#ff4655]/50 hover:bg-[#1e1f22] active:scale-95 md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -248,12 +248,12 @@ export default function LandingPage() {
         />
 
         <aside
-          className={`absolute top-0 right-0 flex h-full w-72 max-w-[82vw] flex-col justify-between border-l border-white/[0.08] bg-[#232428] p-6 shadow-2xl transition-transform duration-300 ease-out ${
+          className={`absolute top-0 right-0 flex h-full w-72 max-w-[82vw] flex-col justify-between border-l border-white/8 bg-[#232428] p-6 shadow-2xl transition-transform duration-300 ease-out ${
             mobileMenuOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >
           <div>
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+            <div className="flex items-center justify-between border-b border-white/8 pb-4">
               <span className="text-base font-extrabold tracking-[-0.03em] text-[#ff4655]">
                 VAL<span className="text-white">-13T</span>
               </span>
@@ -261,7 +261,7 @@ export default function LandingPage() {
                 type="button"
                 aria-label="Close navigation menu"
                 onClick={() => setMobileMenuOpen(false)}
-                className="cursor-pointer inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#b5bac1] transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="cursor-pointer inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#b5bac1] transition-colors hover:bg-white/6 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -274,7 +274,7 @@ export default function LandingPage() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-white/[0.06] hover:text-white"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-white/6 hover:text-white"
                   >
                     {item.label}
                   </Link>
@@ -283,38 +283,38 @@ export default function LandingPage() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-white/[0.06] hover:text-white"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-white/6 hover:text-white"
                   >
                     {item.label}
                   </a>
                 ),
               )}
-              <div className="my-2 h-[1px] bg-white/[0.08]" />
+              <div className="my-2 h-px bg-white/8" />
               <Link
                 href="/faq"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm text-[#949ba4] transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="rounded-lg px-3 py-2 text-sm text-[#949ba4] transition-colors hover:bg-white/6 hover:text-white"
               >
                 FAQ
               </Link>
               <Link
                 href="/privacy"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm text-[#949ba4] transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="rounded-lg px-3 py-2 text-sm text-[#949ba4] transition-colors hover:bg-white/6 hover:text-white"
               >
                 Privacy Policy
               </Link>
               <Link
                 href="/terms"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm text-[#949ba4] transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="rounded-lg px-3 py-2 text-sm text-[#949ba4] transition-colors hover:bg-white/6 hover:text-white"
               >
                 Terms of Service
               </Link>
             </nav>
           </div>
 
-          <div className="space-y-2.5 border-t border-white/[0.08] pt-5">
+          <div className="space-y-2.5 border-t border-white/8 pt-5">
             <a
               href={LINKS.installUser}
               target="_blank"
@@ -330,7 +330,7 @@ export default function LandingPage() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex w-full items-center justify-center rounded-xl border border-white/[0.12] bg-[#1e1f22] px-4 py-2.5 text-sm font-medium text-white"
+              className="flex w-full items-center justify-center rounded-xl border border-white/12 bg-[#1e1f22] px-4 py-2.5 text-sm font-medium text-white"
             >
               Add to Server
             </a>
@@ -358,7 +358,7 @@ export default function LandingPage() {
                   href={LINKS.installUser}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(255,70,85,0.45)] active:scale-[0.97]"
+                  className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(255,70,85,0.45)] active:scale-97"
                 >
                   <span>{t.hero.primaryCta}</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -368,34 +368,34 @@ export default function LandingPage() {
                   href={LINKS.installServer}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#232428] px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/50 hover:bg-[#1e1f22] hover:shadow-[0_8px_24px_-10px_rgba(255,70,85,0.3)] active:scale-[0.97]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#232428] px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/50 hover:bg-[#1e1f22] hover:shadow-[0_8px_24px_-10px_rgba(255,70,85,0.3)] active:scale-97"
                 >
                   {t.hero.secondaryCta}
                 </a>
               </div>
 
-              <div className="animate-hero-delay-3 mt-8 flex flex-wrap items-center gap-6 border-t border-white/[0.08] pt-6">
+              <div className="animate-hero-delay-3 mt-8 flex flex-wrap items-center gap-6 border-t border-white/8 pt-6">
                 <div>
                   <p className="text-lg font-bold text-white">
                     <CountUp value={stats.servers} suffix={stats.live ? "" : "+"} />
                   </p>
                   <p className="text-xs text-[#949ba4]">Discord Servers</p>
                 </div>
-                <div className="h-7 w-[1px] bg-white/[0.08]" />
+                <div className="h-7 w-px bg-white/8" />
                 <div>
                   <p className="text-lg font-bold text-white">
                     <CountUp value={stats.users} suffix={stats.live ? "" : "+"} />
                   </p>
                   <p className="text-xs text-[#949ba4]">Users</p>
                 </div>
-                <div className="h-7 w-[1px] bg-white/[0.08]" />
+                <div className="h-7 w-px bg-white/8" />
                 <div>
                   <p className="text-lg font-bold text-white">
                     <CountUp value={totalCommandsCount} duration={650} />
                   </p>
                   <p className="text-xs text-[#949ba4]">Slash Commands</p>
                 </div>
-                <div className="h-7 w-[1px] bg-white/[0.08]" />
+                <div className="h-7 w-px bg-white/8" />
                 <div>
                   <p className="inline-flex items-center gap-2 text-sm font-semibold text-white">
                     <span className="relative flex h-2.5 w-2.5">
@@ -418,7 +418,7 @@ export default function LandingPage() {
             </div>
 
             <div className="animate-hero-delay-2 lg:col-span-6">
-              <div className="rounded-2xl border border-white/[0.09] bg-[#232428] p-4 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.55)]">
+              <div className="rounded-2xl border border-white/9 bg-[#232428] p-4 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.55)]">
                 <div className="mb-3 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <img
@@ -463,7 +463,7 @@ export default function LandingPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                   Interactive Simulator
                 </p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-4xl">
                   See how VAL-13T works in Discord.
                 </h2>
               </div>
@@ -482,7 +482,7 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                 {t.features.kicker}
               </p>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-4xl">
                 {t.features.title}
               </h2>
               <p className="mt-2.5 text-sm text-[#b5bac1] sm:text-base">{t.features.subtitle}</p>
@@ -523,12 +523,12 @@ export default function LandingPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                   {t.commands.kicker}
                 </p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-4xl">
                   {totalCommandsCount} commands, zero clutter.
                 </h2>
               </div>
 
-              <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#232428] p-1">
+              <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-white/8 bg-[#232428] p-1">
                 {(["all", "shop", "alerts", "public"] as const).map((key) => (
                   <button
                     key={key}
@@ -537,7 +537,7 @@ export default function LandingPage() {
                     className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-95 ${
                       cmdFilter === key
                         ? "bg-white text-black shadow-sm"
-                        : "text-[#b5bac1] hover:bg-white/[0.05] hover:text-white"
+                        : "text-[#b5bac1] hover:bg-white/5 hover:text-white"
                     }`}
                   >
                     {key === "all" ? `All (${totalCommandsCount})` : t.commands.filters[key]}
@@ -550,7 +550,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {filteredCommands.map((cmd, idx) => (
               <Reveal key={`${cmdFilter}-${cmd.name}`} delayMs={Math.min(idx * 40, 320)}>
-                <div className="flex h-full items-start justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#232428] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/35 hover:bg-[#26272c]">
+                <div className="flex h-full items-start justify-between gap-4 rounded-xl border border-white/8 bg-[#232428] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/35 hover:bg-[#26272c]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-sm font-semibold text-white">{cmd.name}</span>
@@ -564,7 +564,7 @@ export default function LandingPage() {
                   </div>
 
                   {cmd.requiresLogin ? (
-                    <span className="shrink-0 rounded-full border border-white/[0.08] bg-[#1e1f22] px-2.5 py-0.5 text-[11px] text-[#b5bac1]">
+                    <span className="shrink-0 rounded-full border border-white/8 bg-[#1e1f22] px-2.5 py-0.5 text-[11px] text-[#b5bac1]">
                       {t.commands.oauth}
                     </span>
                   ) : (
@@ -585,7 +585,7 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                 Guide &amp; FAQ
               </p>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-4xl">
                 Need help getting started?
               </h2>
             </div>
@@ -593,7 +593,7 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <Link
                 href="/guide"
-                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#232428] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/40 hover:bg-[#26272c] sm:p-7"
+                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-white/8 bg-[#232428] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/40 hover:bg-[#26272c] sm:p-7"
               >
                 <div className="flex items-start gap-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff4655]/12 text-[#ff7b86]">
@@ -615,7 +615,7 @@ export default function LandingPage() {
 
               <Link
                 href="/faq"
-                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#232428] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/40 hover:bg-[#26272c] sm:p-7"
+                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-white/8 bg-[#232428] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/40 hover:bg-[#26272c] sm:p-7"
               >
                 <div className="flex items-start gap-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-400">
@@ -646,13 +646,13 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                 Privacy &amp; Support
               </p>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-4xl">
                 Built for privacy, backed by players.
               </h2>
             </div>
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div className="rounded-2xl border border-white/[0.08] bg-[#232428] p-7 transition-all duration-200 hover:border-white/[0.16] sm:p-8">
+              <div className="rounded-2xl border border-white/8 bg-[#232428] p-7 transition-all duration-200 hover:border-white/16 sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                   {t.privacy.kicker}
                 </p>
@@ -679,7 +679,7 @@ export default function LandingPage() {
                   })}
                 </div>
 
-                <div className="mt-6 flex items-center gap-5 border-t border-white/[0.08] pt-5 text-xs font-medium">
+                <div className="mt-6 flex items-center gap-5 border-t border-white/8 pt-5 text-xs font-medium">
                   <Link
                     href="/privacy"
                     className="inline-flex items-center gap-1 text-[#ff7b86] hover:opacity-80"
@@ -697,7 +697,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#232428] p-7 transition-all duration-200 hover:border-white/[0.16] sm:p-8">
+              <div className="flex flex-col justify-between rounded-2xl border border-white/8 bg-[#232428] p-7 transition-all duration-200 hover:border-white/16 sm:p-8">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                     {t.nav.support}
@@ -713,7 +713,7 @@ export default function LandingPage() {
                     href={LINKS.donate}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-shimmer support-btn-glow group inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
+                    className="btn-shimmer support-btn-glow group inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 active:scale-97"
                   >
                     <Heart className="h-4 w-4 fill-[#ff4655] text-[#ff4655] transition-transform duration-200 group-hover:scale-125" />
                     {t.cta.supportBtn}
@@ -722,7 +722,7 @@ export default function LandingPage() {
                     href={LINKS.supportServer}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#1e1f22] px-5 py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/50 hover:shadow-[0_8px_24px_-10px_rgba(255,70,85,0.3)] active:scale-[0.97]"
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#1e1f22] px-5 py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/50 hover:shadow-[0_8px_24px_-10px_rgba(255,70,85,0.3)] active:scale-97"
                   >
                     Support Server
                   </a>
@@ -750,14 +750,14 @@ export default function LandingPage() {
                   href={LINKS.installUniversal}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-[#ff4655] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(255,70,85,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff5a67] active:scale-[0.97]"
+                  className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-[#ff4655] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(255,70,85,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff5a67] active:scale-97"
                 >
                   Invite VAL-13T
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </a>
                 <Link
                   href="/guide"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#232428] px-6 py-3.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 active:scale-[0.97]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#232428] px-6 py-3.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 active:scale-97"
                 >
                   Read the Guide
                 </Link>
@@ -767,7 +767,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.08] py-8">
+      <footer className="border-t border-white/8 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-xs text-[#949ba4] sm:flex-row">
           <p className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
             <span>
@@ -784,7 +784,7 @@ export default function LandingPage() {
             <span>·</span>
             <span>Not endorsed by Riot Games.</span>
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 sm:justify-end">
             <Link href="/guide" className="transition-colors hover:text-white">
               Guide
             </Link>
