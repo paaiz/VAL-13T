@@ -528,21 +528,27 @@ export default function LandingPage() {
                 </h2>
               </div>
 
-              <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-white/8 bg-[#232428] p-1">
-                {(["all", "shop", "alerts", "public"] as const).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setCmdFilter(key)}
-                    className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-95 ${
-                      cmdFilter === key
-                        ? "bg-white text-black shadow-sm"
-                        : "text-[#b5bac1] hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    {key === "all" ? `All (${totalCommandsCount})` : t.commands.filters[key]}
-                  </button>
-                ))}
+              <div className="relative max-w-full overflow-hidden rounded-xl border border-white/8 bg-[#232428]">
+                <div className="flex items-center gap-1.5 overflow-x-auto p-1 pr-6 scrollbar-none sm:pr-1 [&::-webkit-scrollbar]:hidden">
+                  {(["all", "shop", "alerts", "public"] as const).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setCmdFilter(key)}
+                      className={`cursor-pointer shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-95 ${
+                        cmdFilter === key
+                          ? "bg-white text-black shadow-sm"
+                          : "text-[#b5bac1] hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
+                      {key === "all" ? `All (${totalCommandsCount})` : t.commands.filters[key]}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-[#232428] via-[#232428]/60 to-transparent sm:hidden"
+                />
               </div>
             </div>
           </Reveal>
