@@ -22,7 +22,7 @@ module.exports = class extends Interaction {
     const live = AnalyticsCommand.getLiveDashboardConfig();
     const isLive = Boolean(live && live.messageId === interaction.message?.id);
 
-    const container = await AnalyticsCommand.buildAnalyticsContainer(
+    const payload = await AnalyticsCommand.buildAnalyticsPayload(
       this.client,
       section,
       timeframe,
@@ -30,9 +30,6 @@ module.exports = class extends Interaction {
       isLive,
     );
 
-    return interaction.editReply({
-      components: [container],
-      flags: MessageFlags.IsComponentsV2,
-    });
+    return interaction.editReply(payload);
   }
 };

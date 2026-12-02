@@ -26,7 +26,7 @@ module.exports = class extends Interaction {
       AnalyticsCommand.syncLiveDashboardState(interaction.message.id, selectedSection, timeframe);
     }
 
-    const container = await AnalyticsCommand.buildAnalyticsContainer(
+    const payload = await AnalyticsCommand.buildAnalyticsPayload(
       this.client,
       selectedSection,
       timeframe,
@@ -34,9 +34,6 @@ module.exports = class extends Interaction {
       isLive,
     );
 
-    return interaction.editReply({
-      components: [container],
-      flags: MessageFlags.IsComponentsV2,
-    });
+    return interaction.editReply(payload);
   }
 };

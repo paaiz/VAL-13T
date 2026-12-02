@@ -85,8 +85,43 @@ const clearOldCommandLogs = (daysToKeep = 90) => {
   stmtClearOldLogs.run(cutoff);
 };
 
+const getDailyCommandTrend = (days = 7) => {
+  const safeDays = Math.max(2, Math.min(30, Number(days) || 7));
+  const since = Date.now() - safeDays * 24 * 60 * 60 * 1000;
+  const rows = db
+    .prepare("SELECT created_at FROM command_logs WHERE created_at >= ?")
+    .all(since);
+
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+
+  const buckets = new Map();
+  for (let i = safeDays - 1; i >= 0; i--) {
+    const key = fmt.format(new Date(Date.now() - i * 86400 * 1000));
+    buckets.set(key, 0);
+  }
+
+  for (const row of rows) {
+    const key = fmt.format(new Date(row.created_at));
+    if (buckets.has(key)) {
+      buckets.set(key, buckets.get(key) + 1);
+    }
+  }
+
+  return Array.from(buckets.entries()).map(([date, count]) => ({
+    date,
+    label: date.slice(5), // MM-DD
+    count,
+  }));
+};
+
 module.exports = {
   logCommandUsage,
   getCommandStats,
+  getDailyCommandTrend,
   clearOldCommandLogs,
 };
