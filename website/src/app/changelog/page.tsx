@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
-export const revalidate = 600;
+export const revalidate = 60;
 
 export const metadata = {
   title: "Changelog",
@@ -164,7 +164,7 @@ async function fetchReleases(): Promise<ReleaseEntry[]> {
 
     const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
       headers,
-      next: { revalidate: 600 },
+      next: { revalidate: 60 },
     });
 
     if (!res.ok) {
