@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { COMMANDS } from "@/lib/content";
 
-export const revalidate = 300; // Refresh from Discord API every 5 minutes
+export const dynamic = "force-dynamic";
 
 const FALLBACK_SERVERS = 148;
 const FALLBACK_USERS = 11000;
@@ -47,7 +47,7 @@ export async function GET() {
 
       const res = await fetch(url.toString(), {
         headers,
-        next: { revalidate: 300 },
+        cache: "no-store",
       });
 
       if (!res.ok) {
@@ -72,14 +72,14 @@ export async function GET() {
     try {
       const appRes = await fetch("https://discord.com/api/v10/applications/@me", {
         headers,
-        next: { revalidate: 300 },
+        cache: "no-store",
       });
       if (appRes.ok) {
         const appData = await appRes.json();
         if (appData?.id) {
           const cmdRes = await fetch(
             `https://discord.com/api/v10/applications/${appData.id}/commands`,
-            { headers, next: { revalidate: 300 } },
+            { headers, cache: "no-store" },
           );
           if (cmdRes.ok) {
             const rawCmds: DiscordGlobalCommand[] = await cmdRes.json();
@@ -112,7 +112,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=30",
         },
       },
     );

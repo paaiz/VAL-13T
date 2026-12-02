@@ -48,7 +48,7 @@ export default function LandingPage() {
   });
 
   useEffect(() => {
-    fetch("/api/stats")
+    fetch("/api/stats", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && typeof data.servers === "number") {
