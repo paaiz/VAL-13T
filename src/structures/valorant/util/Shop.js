@@ -446,8 +446,10 @@ const getFeaturedBundles = async (id, fallbackUsername = "Valorant Player") => {
 
     if (!image) {
       const cardWithBanner = resolvedItems.find((item) => item.bannerUrl);
-      const firstWeapon = resolvedItems.find((item) => item.isWeapon && item.previewUrl);
-      image = cardWithBanner?.bannerUrl || firstWeapon?.previewUrl || null;
+      const firstKnownWeapon = resolvedItems.find(
+        (item) => item.isWeapon && item.name !== "Weapon Skin" && item.previewUrl,
+      );
+      image = cardWithBanner?.bannerUrl || firstKnownWeapon?.previewUrl || null;
     }
 
     bundles.push({
