@@ -6,16 +6,24 @@ const {
   SeparatorSpacingSize,
   ActionRowBuilder,
   StringSelectMenuBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   MessageFlags,
 } = require("discord.js");
-const { getCommandStats } = require("../structures/database/Database");
+const {
+  getCommandStats,
+  getSystemSetting,
+  setSystemSetting,
+} = require("../structures/database/Database");
 
-const TIMEFRAME_LABELS = {
-  "24h": "Last 24 Hours",
-  "7d": "Last 7 Days",
-  "30d": "Last 30 Days",
-  all: "All Time",
-};
+const LIVE_DASHBOARD_KEY = "analytics_live_dashboard";
+
+const TIMEFRAMES = [
+  { id: "24h", short: "24h", label: "Last 24 Hours" },
+  { id: "7d", short: "7d", label: "Last 7 Days" },
+  { id: "30d", short: "30d", label: "Last 30 Days" },
+  { id: "all", short: "All", label: "All Time" },
+];
 
 const TIMEFRAME_ALIASES = {
   "24h": "24h",
@@ -123,10 +131,42 @@ class AnalyticsCommand extends Command {
     });
   }
 
-  static async buildAnalyticsContainer(client, section = "overview", timeframe = "all", ownerId = "") {
+  static getLiveDashboardConfig() {
+    try {
+      const raw = getSystemSetting(LIVE_DASHBOARD_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed?.channelId && parsed?.messageId ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  static saveLiveDashboardConfig(config) {
+    setSystemSetting(LIVE_DASHBOARD_KEY, config ? JSON.stringify(config) : "");
+  }
+
+  static syncLiveDashboardState(messageId, section, timeframe) {
+    const live = AnalyticsCommand.getLiveDashboardConfig();
+    if (live && live.messageId === messageId) {
+      AnalyticsCommand.saveLiveDashboardConfig({
+        ...live,
+        section,
+        timeframe,
+      });
+    }
+  }
+
+  static async buildAnalyticsContainer(
+    client,
+    section = "overview",
+    timeframe = "all",
+    ownerId = "",
+    isLive = false,
+  ) {
     const activeTf = TIMEFRAME_ALIASES[timeframe] || "all";
     const activeSection = SECTIONS.some((s) => s.id === section) ? section : "overview";
-    const tfLabel = TIMEFRAME_LABELS[activeTf] || "All Time";
+    const tfMeta = TIMEFRAMES.find((t) => t.id === activeTf) || TIMEFRAMES[3];
     const sectionMeta = SECTIONS.find((s) => s.id === activeSection) || SECTIONS[0];
 
     const [stats, webStats] = await Promise.all([
@@ -153,13 +193,13 @@ class AnalyticsCommand extends Command {
 
     if (activeSection === "overview") {
       const webSummary = webStats
-        ? `• **Website (${tfLabel}):** \`${webStats.pageviews.toLocaleString()}\` views • \`${webStats.uniqueVisitors.toLocaleString()}\` visitors • \`${webStats.installClicks.toLocaleString()}\` install clicks`
+        ? `• **Website (${tfMeta.label}):** \`${webStats.pageviews.toLocaleString()}\` views • \`${webStats.uniqueVisitors.toLocaleString()}\` visitors • \`${webStats.installClicks.toLocaleString()}\` install clicks`
         : "• **Website:** *Upstash Redis not configured*";
 
       bodyLines = [
         `**Bot Scale**`,
         `• **Servers:** \`${totalGuilds.toLocaleString()}\` • **Members:** \`${totalMembers.toLocaleString()}\``,
-        `• **Commands (${tfLabel}):** \`${totalCmds.toLocaleString()}\` runs by \`${uniqueUsers.toLocaleString()}\` users`,
+        `• **Commands (${tfMeta.label}):** \`${totalCmds.toLocaleString()}\` runs by \`${uniqueUsers.toLocaleString()}\` users`,
         "",
         `**Database & Website**`,
         `• **Linked Accounts:** \`${dbTotals.total_accounts || 0}\` (\`${dbTotals.total_users || 0}\` users) • **Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\``,
@@ -179,7 +219,7 @@ class AnalyticsCommand extends Command {
         : "*No commands logged in this period yet.*";
 
       bodyLines = [
-        `**Usage Summary (${tfLabel})**`,
+        `**Usage Summary (${tfMeta.label})**`,
         `• **Total Executions:** \`${totalCmds.toLocaleString()}\``,
         `• **Active Users:** \`${uniqueUsers.toLocaleString()}\``,
         `• **Active Servers:** \`${uniqueGuilds.toLocaleString()}\``,
@@ -197,7 +237,7 @@ class AnalyticsCommand extends Command {
     } else if (activeSection === "website") {
       if (webStats) {
         bodyLines = [
-          `**Traffic (${tfLabel})**`,
+          `**Traffic (${tfMeta.label})**`,
           `• **Pageviews:** \`${webStats.pageviews.toLocaleString()}\``,
           `• **Unique Visitors:** \`${webStats.uniqueVisitors.toLocaleString()}\``,
           `• **Install Button Clicks:** \`${webStats.installClicks.toLocaleString()}\``,
@@ -243,24 +283,31 @@ class AnalyticsCommand extends Command {
         ),
     );
 
-    const timeframeSelect = new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId(`analytics-timeframe:${ownerId}:${activeSection}`)
-        .setPlaceholder("Select timeframe...")
-        .addOptions(
-          Object.entries(TIMEFRAME_LABELS).map(([key, label]) => ({
-            label,
-            value: key,
-            default: key === activeTf,
-          })),
-        ),
+    // 4 Timeframe buttons + 1 Refresh button side-by-side (5 buttons max per row)
+    const controlsRow = new ActionRowBuilder().addComponents(
+      ...TIMEFRAMES.map((tf) =>
+        new ButtonBuilder()
+          .setCustomId(`analytics-tf:${ownerId}:${activeSection}:${tf.id}`)
+          .setLabel(tf.short)
+          .setStyle(tf.id === activeTf ? ButtonStyle.Primary : ButtonStyle.Secondary)
+          .setDisabled(tf.id === activeTf),
+      ),
+      new ButtonBuilder()
+        .setCustomId(`analytics-refresh:${ownerId}:${activeSection}:${activeTf}`)
+        .setLabel("Refresh")
+        .setEmoji("🔄")
+        .setStyle(ButtonStyle.Success),
     );
+
+    const footerNote = isLive
+      ? `-# 🟢 Live Dashboard • Auto-updates every 5m • Last updated <t:${Math.floor(Date.now() / 1000)}:R>`
+      : `-# VAL-13T Analytics • Updated <t:${Math.floor(Date.now() / 1000)}:R>`;
 
     return new ContainerBuilder()
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
-          `### ${sectionMeta.emoji} VAL-13T Analytics — ${sectionMeta.label} (${tfLabel})`,
+          `### ${sectionMeta.emoji} VAL-13T Analytics — ${sectionMeta.label} (${tfMeta.label})`,
         ),
       )
       .addSeparatorComponents(
@@ -271,23 +318,113 @@ class AnalyticsCommand extends Command {
         new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
       )
       .addActionRowComponents(sectionSelect)
-      .addActionRowComponents(timeframeSelect)
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(
-          `-# VAL-13T Analytics • Updated <t:${Math.floor(Date.now() / 1000)}:R>`,
-        ),
+      .addActionRowComponents(controlsRow)
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(footerNote));
+  }
+
+  static async refreshLiveDashboard(client) {
+    const live = AnalyticsCommand.getLiveDashboardConfig();
+    if (!live) return;
+
+    try {
+      const channel = await client.channels.fetch(live.channelId).catch(() => null);
+      if (!channel || !channel.isTextBased()) {
+        client.logger.warn("[ANALYTICS-LIVE] Configured channel not found. Disabling live dashboard.");
+        AnalyticsCommand.saveLiveDashboardConfig(null);
+        return;
+      }
+
+      const msg = await channel.messages.fetch(live.messageId).catch(() => null);
+      if (!msg) {
+        client.logger.warn("[ANALYTICS-LIVE] Dashboard message was deleted. Disabling live dashboard.");
+        AnalyticsCommand.saveLiveDashboardConfig(null);
+        return;
+      }
+
+      const container = await AnalyticsCommand.buildAnalyticsContainer(
+        client,
+        live.section || "overview",
+        live.timeframe || "24h",
+        live.ownerId || "",
+        true,
       );
+
+      await msg.edit({
+        components: [container],
+        flags: MessageFlags.IsComponentsV2,
+      });
+    } catch (err) {
+      if (err?.code === 10008 || err?.code === 10003) {
+        AnalyticsCommand.saveLiveDashboardConfig(null);
+      } else {
+        client.logger.err(`[ANALYTICS-LIVE] Failed to refresh dashboard: ${err.message}`);
+      }
+    }
   }
 
   async run(message, args) {
-    const rawTimeframe = (args[0] || "all").toLowerCase();
-    const activeTf = TIMEFRAME_ALIASES[rawTimeframe] || "all";
+    const sub = (args[0] || "").toLowerCase();
 
+    // Setup live auto-updating analytics dashboard in a channel
+    if (sub === "setup" || sub === "live") {
+      const targetChannel =
+        message.mentions.channels.first() ||
+        (args[1] ? await this.client.channels.fetch(args[1].replace(/[<#>]/g, "")).catch(() => null) : null) ||
+        message.channel;
+
+      if (!targetChannel || !targetChannel.isTextBased()) {
+        return message.reply({ content: "Please specify a valid text channel!" });
+      }
+
+      const initialContainer = await AnalyticsCommand.buildAnalyticsContainer(
+        this.client,
+        "overview",
+        "24h",
+        message.author.id,
+        true,
+      );
+
+      const sent = await targetChannel.send({
+        components: [initialContainer],
+        flags: MessageFlags.IsComponentsV2,
+      });
+
+      AnalyticsCommand.saveLiveDashboardConfig({
+        channelId: targetChannel.id,
+        messageId: sent.id,
+        section: "overview",
+        timeframe: "24h",
+        ownerId: message.author.id,
+      });
+
+      if (targetChannel.id !== message.channel.id) {
+        return message.reply({
+          content: `Live Analytics Dashboard is now active in ${targetChannel} and will auto-update every **5 minutes**!`,
+        });
+      }
+      return;
+    }
+
+    // Stop live auto-updating dashboard
+    if (sub === "stop" || sub === "disable" || sub === "off") {
+      const live = AnalyticsCommand.getLiveDashboardConfig();
+      if (!live) {
+        return message.reply({ content: "No live analytics dashboard is currently active." });
+      }
+      AnalyticsCommand.saveLiveDashboardConfig(null);
+      return message.reply({
+        content: `Live Analytics Dashboard auto-updates have been **stopped** (was in <#${live.channelId}>).`,
+      });
+    }
+
+    // Standard one-off analytics dashboard
+    const activeTf = TIMEFRAME_ALIASES[sub] || "all";
     const container = await AnalyticsCommand.buildAnalyticsContainer(
       this.client,
       "overview",
       activeTf,
       message.author.id,
+      false,
     );
 
     return message.reply({

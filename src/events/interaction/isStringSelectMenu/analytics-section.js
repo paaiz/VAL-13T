@@ -20,11 +20,18 @@ module.exports = class extends Interaction {
     const selectedSection = interaction.values[0] || "overview";
     await interaction.deferUpdate();
 
+    const live = AnalyticsCommand.getLiveDashboardConfig();
+    const isLive = Boolean(live && live.messageId === interaction.message?.id);
+    if (isLive) {
+      AnalyticsCommand.syncLiveDashboardState(interaction.message.id, selectedSection, timeframe);
+    }
+
     const container = await AnalyticsCommand.buildAnalyticsContainer(
       this.client,
       selectedSection,
       timeframe,
       ownerId || interaction.user.id,
+      isLive,
     );
 
     return interaction.editReply({

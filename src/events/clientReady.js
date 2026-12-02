@@ -7,6 +7,7 @@ const cron = require("node-cron");
 const Event = require("../structures/Event");
 const { loadWeaponSkins } = require("../structures/valorant/util/Cache");
 const { runDailyStoreNotifications } = require("../structures/valorant/util/Notifier");
+const AnalyticsCommand = require("../prefixCommands/Analytics");
 
 module.exports = class extends Event {
   constructor(...args) {
@@ -42,6 +43,15 @@ module.exports = class extends Event {
       },
       { timezone: "Asia/Jakarta" }
     );
+
+    // Auto-update Live Analytics Dashboard every 5 minutes (if configured via v-analytics setup)
+    cron.schedule("*/5 * * * *", async () => {
+      try {
+        await AnalyticsCommand.refreshLiveDashboard(this.client);
+      } catch (err) {
+        this.client.logger.err(`[ANALYTICS-LIVE-CRON] - ${err.message}`);
+      }
+    });
 
     // Auto catch-up: if bot starts/restarts past 07:02 WIB and today's notifications haven't completed yet
     // (Wait past 07:02 WIB so startup catch-up never collides with the 07:01 WIB cron job)

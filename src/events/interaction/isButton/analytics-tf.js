@@ -4,7 +4,7 @@ const AnalyticsCommand = require("../../../prefixCommands/Analytics");
 
 module.exports = class extends Interaction {
   async run(interaction) {
-    const [, ownerId, section = "overview"] = interaction.customId.split(":");
+    const [, ownerId, section = "overview", selectedTf = "all"] = interaction.customId.split(":");
 
     if (
       !this.client.utils.checkOwner(interaction.user.id) &&
@@ -12,19 +12,25 @@ module.exports = class extends Interaction {
       interaction.user.id !== ownerId
     ) {
       return interaction.reply({
-        content: "Sorry, only the bot owner can use this analytics menu!",
+        content: "Sorry, only the bot owner can use this analytics dashboard!",
         flags: MessageFlags.Ephemeral,
       });
     }
 
-    const selectedTimeframe = interaction.values[0] || "all";
     await interaction.deferUpdate();
+
+    const live = AnalyticsCommand.getLiveDashboardConfig();
+    const isLive = Boolean(live && live.messageId === interaction.message?.id);
+    if (isLive) {
+      AnalyticsCommand.syncLiveDashboardState(interaction.message.id, section, selectedTf);
+    }
 
     const container = await AnalyticsCommand.buildAnalyticsContainer(
       this.client,
       section,
-      selectedTimeframe,
+      selectedTf,
       ownerId || interaction.user.id,
+      isLive,
     );
 
     return interaction.editReply({
