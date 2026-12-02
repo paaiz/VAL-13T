@@ -24,6 +24,7 @@ import DiscordSimulator from "./DiscordSimulator";
 import CountUp from "./CountUp";
 import TypewriterHook from "./TypewriterHook";
 import Reveal from "./Reveal";
+import { trackWebsiteEvent } from "./AnalyticsTracker";
 
 const HOOK_PHRASES = ["right inside Discord.", "without opening.", "one command away."];
 
@@ -208,6 +209,7 @@ export default function LandingPage() {
               href={LINKS.installUniversal}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWebsiteEvent("click_universal_install")}
               className="btn-shimmer hidden rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_-4px_rgba(255,70,85,0.45)] active:scale-[0.97] sm:inline-block"
             >
               {t.nav.cta}
@@ -337,6 +339,7 @@ export default function LandingPage() {
                   href={LINKS.installUser}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWebsiteEvent("click_user_install")}
                   className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(255,70,85,0.45)] active:scale-[0.97]"
                 >
                   <span>{t.hero.primaryCta}</span>
@@ -347,6 +350,7 @@ export default function LandingPage() {
                   href={LINKS.installServer}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWebsiteEvent("click_server_install")}
                   className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#232428] px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/50 hover:bg-[#1e1f22] hover:shadow-[0_8px_24px_-10px_rgba(255,70,85,0.3)] active:scale-[0.97]"
                 >
                   {t.hero.secondaryCta}

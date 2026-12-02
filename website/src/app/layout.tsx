@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://val-13t.vercel.app";
@@ -98,6 +99,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-[#2C2D32] text-white antialiased selection:bg-[#ff4655]/30 selection:text-white">
+        <AnalyticsTracker />
         {children}
       </body>
     </html>
