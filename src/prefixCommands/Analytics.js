@@ -191,12 +191,14 @@ class AnalyticsCommand extends Command {
     const activeTf = TIMEFRAME_ALIASES[timeframe] || "24h";
     const tfMeta = TIMEFRAMES.find((t) => t.id === activeTf) || TIMEFRAMES[0];
 
+    const registeredNames = Array.from(client.commands.keys());
+
     const [stats, webStats] = await Promise.all([
-      Promise.resolve(getCommandStats(activeTf)),
+      Promise.resolve(getCommandStats(activeTf, registeredNames)),
       fetchWebsiteTraffic(activeTf),
     ]);
 
-    const { overview, topCommands, dbTotals } = stats;
+    const { overview, allCommands, dbTotals } = stats;
     const totalCmds = overview.total_commands || 0;
     const uniqueUsers = overview.unique_users || 0;
     const uniqueGuilds = overview.unique_guilds || 0;
@@ -263,8 +265,8 @@ class AnalyticsCommand extends Command {
         ),
       );
 
-    // --- CARD 2: Command Usage + Top Commands Bar Chart ---
-    const commandsChart = generateCommandBarChart(topCommands, totalCmds, tfMeta.label);
+    // --- CARD 2: Command Usage + All Commands Bar Chart ---
+    const commandsChart = generateCommandBarChart(allCommands, totalCmds, tfMeta.label);
     const card2 = new ContainerBuilder()
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
@@ -399,12 +401,14 @@ class AnalyticsCommand extends Command {
     const activeTf = TIMEFRAME_ALIASES[timeframe] || "all";
     const tfMeta = TIMEFRAMES.find((t) => t.id === activeTf) || TIMEFRAMES[3];
 
+    const registeredNames = Array.from(client.commands.keys());
+
     const [stats, webStats] = await Promise.all([
-      Promise.resolve(getCommandStats(activeTf)),
+      Promise.resolve(getCommandStats(activeTf, registeredNames)),
       fetchWebsiteTraffic(activeTf),
     ]);
 
-    const { overview, topCommands, dbTotals } = stats;
+    const { overview, allCommands, dbTotals } = stats;
     const totalCmds = overview.total_commands || 0;
     const uniqueUsers = overview.unique_users || 0;
     const totalGuilds = client.guilds.cache.size;
@@ -422,7 +426,7 @@ class AnalyticsCommand extends Command {
         ]
       : [`- **Website:** *Upstash Redis not configured*`];
 
-    const chart = generateCommandBarChart(topCommands, totalCmds, tfMeta.label);
+    const chart = generateCommandBarChart(allCommands, totalCmds, tfMeta.label);
 
     const container = new ContainerBuilder()
       .setAccentColor(0xff4655)

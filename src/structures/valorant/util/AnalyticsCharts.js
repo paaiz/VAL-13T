@@ -35,11 +35,11 @@ const cardBackgroundPlugin = {
   },
 };
 
-function renderChartToAttachment(config, extraPlugins = []) {
-  const canvas = createCanvas(WIDTH, HEIGHT);
+function renderChartToAttachment(config, extraPlugins = [], height = HEIGHT) {
+  const canvas = createCanvas(WIDTH, height);
   canvas.style = {
     width: `${WIDTH}px`,
-    height: `${HEIGHT}px`,
+    height: `${height}px`,
   };
 
   const chart = new Chart(canvas, {
@@ -61,21 +61,23 @@ function renderChartToAttachment(config, extraPlugins = []) {
 }
 
 /**
- * Generates a crisp HiDPI Chart.js horizontal bar chart for Top Commands.
+ * Generates a crisp HiDPI Chart.js horizontal bar chart for all registered commands.
+ * Automatically scales canvas height to fit any number of commands (including future ones).
  */
-function generateCommandBarChart(topCommands = [], totalCmds = 0, tfLabel = "All Time") {
-  const items = topCommands.slice(0, 7);
-  const labels = items.length ? items.map((i) => i.command_name) : ["No data"];
-  const counts = items.length ? items.map((i) => i.count || 0) : [0];
+function generateCommandBarChart(allCommands = [], totalCmds = 0, tfLabel = "All Time") {
+  const items = allCommands.length ? allCommands : [{ command_name: "No data", count: 0 }];
+  const labels = items.map((i) => i.command_name);
+  const counts = items.map((i) => i.count || 0);
+  const dynamicHeight = Math.max(HEIGHT, 190 + items.length * 46);
 
   const barValueLabelsPlugin = {
     id: "barValueLabels",
     afterDatasetsDraw(chart) {
-      if (!items.length) return;
+      if (!allCommands.length) return;
       const { ctx } = chart;
       const meta = chart.getDatasetMeta(0);
       ctx.save();
-      ctx.font = "700 22px sans-serif";
+      ctx.font = "700 20px sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
@@ -83,7 +85,8 @@ function generateCommandBarChart(topCommands = [], totalCmds = 0, tfLabel = "All
       meta.data.forEach((bar, idx) => {
         const count = counts[idx] || 0;
         const pct = totalCmds > 0 ? ((count / totalCmds) * 100).toFixed(1) : "0.0";
-        ctx.fillText(`${count.toLocaleString()} (${pct}%)`, bar.x + 16, bar.y);
+        ctx.fillStyle = count > 0 ? "#ffffff" : "#6e7380";
+        ctx.fillText(`${count.toLocaleString()} (${pct}%)`, bar.x + 14, bar.y);
       });
       ctx.restore();
     },
@@ -111,9 +114,9 @@ function generateCommandBarChart(topCommands = [], totalCmds = 0, tfLabel = "All
               grad.addColorStop(1, "#ff7b86");
               return grad;
             },
-            borderRadius: 12,
+            borderRadius: 10,
             borderSkipped: false,
-            barThickness: 32,
+            barThickness: 26,
           },
         ],
       },
@@ -126,7 +129,7 @@ function generateCommandBarChart(topCommands = [], totalCmds = 0, tfLabel = "All
           legend: { display: false },
           title: {
             display: true,
-            text: `Top Commands (${tfLabel})`,
+            text: `All Commands Usage (${tfLabel})`,
             align: "start",
             color: "#ffffff",
             font: { size: 32, weight: "bold", family: "sans-serif" },
@@ -134,7 +137,7 @@ function generateCommandBarChart(topCommands = [], totalCmds = 0, tfLabel = "All
           },
           subtitle: {
             display: true,
-            text: `Total executions: ${totalCmds.toLocaleString()}`,
+            text: `${items.length} commands • Total executions: ${totalCmds.toLocaleString()}`,
             align: "start",
             color: "#949ba4",
             font: { size: 22, weight: "500", family: "sans-serif" },
@@ -144,6 +147,7 @@ function generateCommandBarChart(topCommands = [], totalCmds = 0, tfLabel = "All
         scales: {
           x: {
             beginAtZero: true,
+            suggestedMax: 5,
             grid: { color: "rgba(255, 255, 255, 0.06)" },
             border: { display: false },
             ticks: {
@@ -157,14 +161,15 @@ function generateCommandBarChart(topCommands = [], totalCmds = 0, tfLabel = "All
             border: { display: false },
             ticks: {
               color: "#ffffff",
-              font: { size: 23, weight: "600", family: "sans-serif" },
-              padding: 14,
+              font: { size: 21, weight: "600", family: "sans-serif" },
+              padding: 12,
             },
           },
         },
       },
     },
     [barValueLabelsPlugin],
+    dynamicHeight,
   );
 }
 

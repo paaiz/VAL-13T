@@ -18,7 +18,7 @@ const logCommandUsage = (commandName, userId, guildId = null) => {
   } catch (_) {}
 };
 
-const getCommandStats = (timeframe = "all") => {
+const getCommandStats = (timeframe = "all", registeredCommands = []) => {
   let since = 0;
   const now = Date.now();
   const tf = String(timeframe || "").toLowerCase();
@@ -45,15 +45,32 @@ const getCommandStats = (timeframe = "all") => {
     unique_guilds: 0,
   };
 
-  const topCommandsStmt = db.prepare(`
+  const allCommandsStmt = db.prepare(`
     SELECT command_name, COUNT(*) AS count
     FROM command_logs
     WHERE created_at >= ?
     GROUP BY command_name
     ORDER BY count DESC
-    LIMIT 10
   `);
-  const topCommands = topCommandsStmt.all(since) || [];
+  const loggedRows = allCommandsStmt.all(since) || [];
+
+  // Aggregate by base slash command name (e.g. "/wishlist add" -> "/wishlist") and merge all registered commands (including 0-use & future commands)
+  const countsMap = new Map();
+  for (const name of registeredCommands) {
+    const key = name.startsWith("/") ? name.toLowerCase() : `/${name.toLowerCase()}`;
+    countsMap.set(key, 0);
+  }
+  for (const row of loggedRows) {
+    const baseName = String(row.command_name || "").trim().split(/\s+/)[0].toLowerCase();
+    if (!baseName) continue;
+    countsMap.set(baseName, (countsMap.get(baseName) || 0) + (row.count || 0));
+  }
+
+  const allCommands = Array.from(countsMap.entries())
+    .map(([command_name, count]) => ({ command_name, count }))
+    .sort((a, b) => b.count - a.count || a.command_name.localeCompare(b.command_name));
+
+  const topCommands = allCommands.slice(0, 10);
 
   const dbTotalsStmt = db.prepare(`
     SELECT
@@ -76,6 +93,7 @@ const getCommandStats = (timeframe = "all") => {
     since,
     overview,
     topCommands,
+    allCommands,
     dbTotals,
   };
 };
