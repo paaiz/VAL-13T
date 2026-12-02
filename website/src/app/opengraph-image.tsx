@@ -25,7 +25,6 @@ export default function OpenGraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        {/* Top Wordmark */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 36, fontWeight: 800 }}>
             <span style={{ color: "#FF4655" }}>VAL</span>
@@ -47,7 +46,6 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        {/* Center Headline */}
         <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 920 }}>
           <div
             style={{
@@ -68,7 +66,6 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        {/* Bottom Feature Pills */}
         <div style={{ display: "flex", gap: 16 }}>
           {["/store", "/nightmarket", "/vp-calculator", "/wishlist", "/skin"].map((cmd) => (
             <div

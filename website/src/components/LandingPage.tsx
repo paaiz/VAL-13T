@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   ChevronRight,
+  HelpCircle,
   Lock,
   ShieldCheck,
   Trash2,
@@ -24,7 +26,6 @@ import DiscordSimulator from "./DiscordSimulator";
 import CountUp from "./CountUp";
 import TypewriterHook from "./TypewriterHook";
 import Reveal from "./Reveal";
-import { trackWebsiteEvent } from "./AnalyticsTracker";
 
 const HOOK_PHRASES = ["right inside Discord.", "without opening.", "one command away."];
 
@@ -63,32 +64,30 @@ export default function LandingPage() {
       .catch(() => null);
   }, []);
 
-  // Track currently visible section for navbar highlight
   useEffect(() => {
-    const sectionIds = ["simulator", "features", "commands", "support"];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    const sectionIds = ["simulator", "features", "commands", "resources"];
 
-    if (!elements.length) return;
+    const updateActiveSection = () => {
+      const scrollPos = window.scrollY + 200;
+      let current = "";
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(`#${visible[0].target.id}`);
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (scrollPos >= top) {
+          current = `#${id}`;
         }
-      },
-      { threshold: [0.2, 0.45], rootMargin: "-20% 0px -45% 0px" },
-    );
+      }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      setActiveSection(current);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    return () => window.removeEventListener("scroll", updateActiveSection);
   }, []);
 
-  // Prevent background scrolling when mobile slide-in drawer is open
   useEffect(() => {
     if (mobileMenuOpen) {
       document.body.style.overflow = "hidden";
@@ -102,7 +101,6 @@ export default function LandingPage() {
 
   const t = COPY.en;
 
-  // Auto-merge any newly deployed Discord commands not yet listed in content.ts
   const mergedCommands: CommandItem[] = [
     ...COMMANDS,
     ...stats.liveCommands
@@ -167,12 +165,11 @@ export default function LandingPage() {
     { href: "#simulator", label: "Simulator" },
     { href: "#features", label: t.nav.features },
     { href: "#commands", label: t.nav.commands },
-    { href: "#support", label: t.nav.support },
+    { href: "#resources", label: "Help" },
   ];
 
   return (
     <div className="min-h-screen bg-[#2C2D32] text-white">
-      {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#2C2D32]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link
@@ -184,7 +181,19 @@ export default function LandingPage() {
 
           <nav className="hidden items-center gap-7 text-sm text-[#b5bac1] md:flex">
             {navLinks.map((item) => {
+              const isExternalRoute = item.href.startsWith("/");
               const isActive = activeSection === item.href;
+              if (isExternalRoute) {
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="relative py-1 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                );
+              }
               return (
                 <a
                   key={item.href}
@@ -209,13 +218,11 @@ export default function LandingPage() {
               href={LINKS.installUniversal}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackWebsiteEvent("click_universal_install")}
               className="btn-shimmer hidden rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_-4px_rgba(255,70,85,0.45)] active:scale-[0.97] sm:inline-block"
             >
               {t.nav.cta}
             </a>
 
-            {/* Mobile Hamburger Button */}
             <button
               type="button"
               aria-label="Open navigation menu"
@@ -228,13 +235,11 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Mobile Slide-In Navigation Drawer */}
       <div
         className={`fixed inset-0 z-50 md:hidden ${
           mobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        {/* Backdrop */}
         <div
           onClick={() => setMobileMenuOpen(false)}
           className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${
@@ -242,7 +247,6 @@ export default function LandingPage() {
           }`}
         />
 
-        {/* Drawer Panel */}
         <aside
           className={`absolute top-0 right-0 flex h-full w-72 max-w-[82vw] flex-col justify-between border-l border-white/[0.08] bg-[#232428] p-6 shadow-2xl transition-transform duration-300 ease-out ${
             mobileMenuOpen ? "translate-x-0" : "translate-x-full"
@@ -264,17 +268,35 @@ export default function LandingPage() {
             </div>
 
             <nav className="mt-5 flex flex-col gap-1">
-              {navLinks.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-white/[0.06] hover:text-white"
-                >
-                  {item.label}
-                </a>
-              ))}
+              {navLinks.map((item) =>
+                item.href.startsWith("/") ? (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-white/[0.06] hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-white/[0.06] hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                ),
+              )}
               <div className="my-2 h-[1px] bg-white/[0.08]" />
+              <Link
+                href="/faq"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm text-[#949ba4] transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                FAQ
+              </Link>
               <Link
                 href="/privacy"
                 onClick={() => setMobileMenuOpen(false)}
@@ -317,10 +339,8 @@ export default function LandingPage() {
       </div>
 
       <main>
-        {/* Asymmetric Split Hero */}
         <section className="mx-auto max-w-6xl px-6 pt-16 pb-14 sm:pt-24 sm:pb-20">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            {/* Left Copy */}
             <div className="lg:col-span-6">
               <h1 className="animate-hero text-4xl font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
                 {t.hero.titleLine1}
@@ -333,13 +353,11 @@ export default function LandingPage() {
                 {t.hero.subtitle}
               </p>
 
-              {/* Dual Action Buttons */}
               <div className="animate-hero-delay-2 mt-8 flex flex-wrap items-center gap-3.5">
                 <a
                   href={LINKS.installUser}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackWebsiteEvent("click_user_install")}
                   className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(255,70,85,0.45)] active:scale-[0.97]"
                 >
                   <span>{t.hero.primaryCta}</span>
@@ -350,14 +368,12 @@ export default function LandingPage() {
                   href={LINKS.installServer}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackWebsiteEvent("click_server_install")}
                   className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#232428] px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/50 hover:bg-[#1e1f22] hover:shadow-[0_8px_24px_-10px_rgba(255,70,85,0.3)] active:scale-[0.97]"
                 >
                   {t.hero.secondaryCta}
                 </a>
               </div>
 
-              {/* Live Count-Up Metrics + Bot Online Status */}
               <div className="animate-hero-delay-3 mt-8 flex flex-wrap items-center gap-6 border-t border-white/[0.08] pt-6">
                 <div>
                   <p className="text-lg font-bold text-white">
@@ -401,7 +417,6 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Visual Preview using real rendered store-demo.png */}
             <div className="animate-hero-delay-2 lg:col-span-6">
               <div className="rounded-2xl border border-white/[0.09] bg-[#232428] p-4 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.55)]">
                 <div className="mb-3 flex items-center justify-between text-xs">
@@ -427,7 +442,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between text-[11px] text-[#949ba4]">
-                  <span>Updates daily at 07:00 WIB</span>
+                  <span>Updates daily at 07:00 AM</span>
                   <a
                     href="#simulator"
                     className="inline-flex items-center gap-0.5 font-medium text-[#ff7b86] hover:opacity-80"
@@ -441,7 +456,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Centerpiece: 1:1 Authentic Discord Channel Simulator */}
         <section id="simulator" className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
           <Reveal>
             <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -462,7 +476,6 @@ export default function LandingPage() {
           </Reveal>
         </section>
 
-        {/* Clean 3x2 Feature Grid */}
         <section id="features" className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
           <Reveal>
             <div className="mb-10 max-w-xl">
@@ -503,7 +516,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Compact 2-Column Commands Directory */}
         <section id="commands" className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
           <Reveal>
             <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -567,11 +579,79 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Bottom Split Row: Privacy + Support VAL-13T */}
-        <section id="support" className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
+        <section id="resources" className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
           <Reveal>
+            <div className="mb-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
+                Guide &amp; FAQ
+              </p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+                Need help getting started?
+              </h2>
+            </div>
+
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              {/* Privacy Card */}
+              <Link
+                href="/guide"
+                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#232428] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/40 hover:bg-[#26272c] sm:p-7"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff4655]/12 text-[#ff7b86]">
+                    <BookOpen className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">Quick Start Guide</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#b5bac1] sm:text-sm">
+                      Step-by-step setup for User Install, Riot OAuth2 login, and daily 07:00 AM
+                      wishlist alerts.
+                    </p>
+                    <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-medium text-[#ff7b86]">
+                      Read the Guide
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+
+              <Link
+                href="/faq"
+                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#232428] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff4655]/40 hover:bg-[#26272c] sm:p-7"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-400">
+                    <HelpCircle className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">
+                      Frequently Asked Questions
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#b5bac1] sm:text-sm">
+                      Answers on Riot login safety, multi-account switching, User Install, and store
+                      reset times.
+                    </p>
+                    <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-medium text-sky-400">
+                      Browse FAQ
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </div>
+          </Reveal>
+        </section>
+
+        <section id="support" className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+          <Reveal>
+            <div className="mb-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
+                Privacy &amp; Support
+              </p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+                Built for privacy, backed by players.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <div className="rounded-2xl border border-white/[0.08] bg-[#232428] p-7 transition-all duration-200 hover:border-white/[0.16] sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
                   {t.privacy.kicker}
@@ -617,7 +697,6 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Support Card */}
               <div className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#232428] p-7 transition-all duration-200 hover:border-white/[0.16] sm:p-8">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
@@ -652,9 +731,42 @@ export default function LandingPage() {
             </div>
           </Reveal>
         </section>
+
+        <section className="mx-auto max-w-6xl px-6 py-20 text-center sm:py-28">
+          <Reveal>
+            <div className="mx-auto max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#ff7b86]">
+                Get Started
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+                Ready to check your store?
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#b5bac1] sm:text-base">
+                Invite VAL-13T to your Discord server or add it to your personal apps in seconds.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={LINKS.installUniversal}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-shimmer group inline-flex items-center gap-2 rounded-xl bg-[#ff4655] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(255,70,85,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff5a67] active:scale-[0.97]"
+                >
+                  Invite VAL-13T
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </a>
+                <Link
+                  href="/guide"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#232428] px-6 py-3.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 active:scale-[0.97]"
+                >
+                  Read the Guide
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </section>
       </main>
 
-      {/* Footer */}
       <footer className="border-t border-white/[0.08] py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-xs text-[#949ba4] sm:flex-row">
           <p className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
@@ -673,6 +785,15 @@ export default function LandingPage() {
             <span>Not endorsed by Riot Games.</span>
           </p>
           <div className="flex items-center gap-5">
+            <Link href="/guide" className="transition-colors hover:text-white">
+              Guide
+            </Link>
+            <Link href="/faq" className="transition-colors hover:text-white">
+              FAQ
+            </Link>
+            <Link href="/changelog" className="transition-colors hover:text-white">
+              Changelog
+            </Link>
             <Link href="/privacy" className="transition-colors hover:text-white">
               {t.footer.privacy}
             </Link>

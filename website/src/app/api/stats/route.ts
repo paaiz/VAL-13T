@@ -97,9 +97,7 @@ export async function GET() {
           }
         }
       }
-    } catch {
-      // Keep fallback commands if commands endpoint fails
-    }
+    } catch {}
 
     return NextResponse.json(
       {

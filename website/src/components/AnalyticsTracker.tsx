@@ -18,9 +18,7 @@ export function trackWebsiteEvent(
       navigator.sendBeacon("/api/track", blob);
       return;
     }
-  } catch {
-    // Fallback to fetch below
-  }
+  } catch {}
 
   fetch("/api/track", {
     method: "POST",

@@ -62,7 +62,7 @@ const CHANNELS: {
     name: "wishlist-dm",
     cmd: "/wishlist",
     topicEn: "Automatic 07:00 AM DM alerts for your favorite skins",
-    topicId: "Notifikasi DM otomatis jam 07:00 WIB untuk skin favorit",
+    topicId: "Notifikasi DM otomatis jam 07:00 AM untuk skin favorit",
   },
   {
     id: "skin",
@@ -100,7 +100,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
   return (
     <>
     <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#313338] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.65)]">
-      {/* Mobile channel pills with right-edge 50% scroll fade hint */}
       <div className="relative border-b border-[#1e1f22] bg-[#2b2d31] md:hidden">
         <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {CHANNELS.map((ch) => (
@@ -126,7 +125,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
       </div>
 
       <div className="flex min-h-[540px]">
-        {/* 1. Discord Server Rail */}
         <aside className="hidden w-[66px] shrink-0 flex-col items-center gap-2.5 bg-[#1e1f22] py-3 md:flex">
           <div className="flex h-11 w-11 items-center justify-center rounded-[22px] bg-[#313338] text-[#dbdee1]">
             <Sparkles className="h-5 w-5" />
@@ -145,16 +143,13 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
           </div>
         </aside>
 
-        {/* 2. Discord Channel Sidebar */}
         <aside className="hidden w-[224px] shrink-0 flex-col justify-between bg-[#2b2d31] md:flex">
           <div>
-            {/* Server Header */}
             <div className="flex h-12 items-center justify-between border-b border-[#1e1f22] px-4">
               <span className="text-sm font-semibold text-white">VAL-13T HQ</span>
               <ChevronDown className="h-4 w-4 text-[#b5bac1]" />
             </div>
 
-            {/* Channels list */}
             <div className="px-2 py-3">
               <div className="mb-1.5 flex items-center gap-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#949ba4]">
                 <ChevronDown className="h-3 w-3" />
@@ -183,7 +178,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
             </div>
           </div>
 
-          {/* Bottom User Status Bar */}
           <div className="flex items-center justify-between bg-[#232428] px-2.5 py-2">
             <div className="flex items-center gap-2">
               <div className="relative">
@@ -205,9 +199,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
           </div>
         </aside>
 
-        {/* 3. Main Discord Chat Area */}
         <div className="flex flex-1 flex-col justify-between bg-[#313338]">
-          {/* Channel Top Header */}
           <div className="flex h-12 items-center justify-between border-b border-[#1e1f22]/90 px-4">
             <div className="flex min-w-0 items-center gap-2">
               <Hash className="h-5 w-5 shrink-0 text-[#80848e]" />
@@ -223,9 +215,7 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
             </div>
           </div>
 
-          {/* Message Feed */}
           <div className="flex-1 p-4 sm:p-5">
-            {/* Slash command invocation header */}
             <div className="mb-1 flex items-center gap-2 pl-4 text-xs text-[#b5bac1]">
               <div className="h-2.5 w-6 rounded-tl-md border-t-2 border-l-2 border-[#4e5058]" />
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ff4655] text-[9px] font-bold text-white">
@@ -238,7 +228,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
               </span>
             </div>
 
-            {/* Bot Message */}
             <div className="flex items-start gap-3.5">
               <img
                 src={assetPath("/logo.png")}
@@ -256,7 +245,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                   <span className="text-[11px] text-[#949ba4]">Today at 07:01 AM</span>
                 </div>
 
-                {/* Channel 1: /store with REAL store_background.png */}
                 {activeChannel === "store" && (
                   <div className="mt-2 max-w-[530px] space-y-2.5">
                     <div className="overflow-hidden rounded-[4px] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-3.5">
@@ -272,7 +260,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                         Daily Store resets in <strong className="text-white">14 hours 22 minutes</strong>
                       </p>
 
-                      {/* Authentic rendered Daily Store PNG from StoreDesign.js */}
                       <button
                         type="button"
                         onClick={() =>
@@ -298,7 +285,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                       </p>
                     </div>
 
-                    {/* Real Discord Select Menu + Green Switch Account Button */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between rounded-[4px] border border-[#1e1f22] bg-[#1e1f22] px-3 py-2 text-xs text-[#b5bac1]">
                         <span className="inline-flex items-center gap-2">
@@ -315,7 +301,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                   </div>
                 )}
 
-                {/* Channel 2: /nightmarket with REAL nightmarket_background.png */}
                 {activeChannel === "nightmarket" && (
                   <div className="mt-2 max-w-[560px] space-y-2.5">
                     <div className="overflow-hidden rounded-[4px] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-3.5">
@@ -331,7 +316,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                         Night.Market ends in <strong className="text-white">12 days 6 hours</strong>
                       </p>
 
-                      {/* Authentic rendered Night.Market PNG from NightmarketDesign.js */}
                       <button
                         type="button"
                         onClick={() =>
@@ -364,7 +348,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                   </div>
                 )}
 
-                {/* Channel 3: /vp-calculator (Live interactive Components V2) */}
                 {activeChannel === "vp" && (
                   <div className="mt-2 max-w-[520px] space-y-2.5">
                     <div className="rounded-lg border border-white/[0.08] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-4">
@@ -418,7 +401,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                   </div>
                 )}
 
-                {/* Channel 4: /wishlist 07:00 AM Auto-DM */}
                 {activeChannel === "wishlist" && (
                   <div className="mt-2 max-w-[490px]">
                     <div className="rounded-[4px] border-l-4 border-l-[#23a55a] bg-[#2b2d31] p-4">
@@ -451,7 +433,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
                   </div>
                 )}
 
-                {/* Channel 5: /skin lookup */}
                 {activeChannel === "skin" && (
                   <div className="mt-2 max-w-[500px] space-y-2.5">
                     <div className="rounded-[4px] border-l-4 border-l-[#ff4655] bg-[#2b2d31] p-4">
@@ -501,7 +482,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
             </div>
           </div>
 
-          {/* Authentic Discord Message Input Bar */}
           <div className="px-4 pb-4">
             <div className="flex items-center justify-between rounded-lg bg-[#383a40] px-3.5 py-2.5 text-sm text-[#949ba4]">
               <div className="flex items-center gap-3">
@@ -518,7 +498,6 @@ export default function DiscordSimulator({ lang }: DiscordSimulatorProps) {
       </div>
     </div>
 
-    {/* Discord-style Fullscreen Image Lightbox Modal */}
     {lightboxImage && (
       <div
         role="dialog"

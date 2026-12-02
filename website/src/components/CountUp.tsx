@@ -30,7 +30,6 @@ export default function CountUp({ value, suffix = "", duration = 900 }: CountUpP
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // Cubic ease-out
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(startVal + (endVal - startVal) * eased);
       setDisplay(current);

@@ -35,7 +35,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Invalid event" }, { status: 400 });
     }
 
-    // Basic bot/crawler filter so metrics reflect real visitors
     const ua = req.headers.get("user-agent") || "";
     if (/bot|crawler|spider|headless|lighthouse/i.test(ua)) {
       return NextResponse.json({ ok: true, tracked: false });
