@@ -231,7 +231,10 @@ class AnalyticsCommand extends Command {
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
-          `### 📊 VAL-13T Overview & Runtime (${tfMeta.label})`,
+          [
+            `### 📊 VAL-13T Overview & Runtime`,
+            `Live bot scale, Valorant storage summary, and system health for **${tfMeta.label}**.`,
+          ].join("\n"),
         ),
       )
       .addSeparatorComponents(
@@ -241,11 +244,16 @@ class AnalyticsCommand extends Command {
         new TextDisplayBuilder().setContent(
           [
             `**Bot Scale & Runtime**`,
-            `• **Servers:** \`${totalGuilds.toLocaleString()}\` • **Members:** \`${totalMembers.toLocaleString()}\` • **Slash Commands:** \`${client.commands.size}\``,
-            `• **Ping:** \`${client.ws.ping}ms\` • **RAM:** \`${heapUsedMb} MB / ${rssMb} MB\` • **Uptime:** <t:${uptimeSec}:R>`,
+            `- **Servers:** \`${totalGuilds.toLocaleString()}\` (\`${totalMembers.toLocaleString()}\` members)`,
+            `- **Slash Commands:** \`${client.commands.size}\` loaded`,
+            `- **Gateway Ping:** \`${client.ws.ping}ms\``,
+            `- **Memory (Heap / RSS):** \`${heapUsedMb} MB\` / \`${rssMb} MB\``,
+            `- **Uptime:** <t:${uptimeSec}:R>`,
             "",
             `**Valorant Database**`,
-            `• **Linked Accounts:** \`${dbTotals.total_accounts || 0}\` (\`${dbTotals.total_users || 0}\` users) • **Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\` • **Wishlists:** \`${dbTotals.total_wishlists || 0}\``,
+            `- **Linked Accounts:** \`${dbTotals.total_accounts || 0}\` (\`${dbTotals.total_users || 0}\` users)`,
+            `- **Daily Store Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\` accounts`,
+            `- **Wishlist Items:** \`${dbTotals.total_wishlists || 0}\` (\`${dbTotals.users_with_wishlist || 0}\` users)`,
           ].join("\n"),
         ),
       )
@@ -260,14 +268,23 @@ class AnalyticsCommand extends Command {
     const card2 = new ContainerBuilder()
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`### ⚡ Command Usage (${tfMeta.label})`),
+        new TextDisplayBuilder().setContent(
+          [
+            `### ⚡ Command Usage (${tfMeta.label})`,
+            `Slash command activity and top-used commands recorded during this period.`,
+          ].join("\n"),
+        ),
       )
       .addSeparatorComponents(
         new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
       )
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
-          `• **Total Executions:** \`${totalCmds.toLocaleString()}\` • **Active Users:** \`${uniqueUsers.toLocaleString()}\` • **Active Servers:** \`${uniqueGuilds.toLocaleString()}\``,
+          [
+            `- **Total Executions:** \`${totalCmds.toLocaleString()}\``,
+            `- **Active Users:** \`${uniqueUsers.toLocaleString()}\``,
+            `- **Active Servers:** \`${uniqueGuilds.toLocaleString()}\``,
+          ].join("\n"),
         ),
       )
       .addMediaGalleryComponents(
@@ -280,12 +297,19 @@ class AnalyticsCommand extends Command {
     let webChart = null;
     const webLines = webStats
       ? [
-          `• **Pageviews:** \`${webStats.pageviews.toLocaleString()}\` • **Unique Visitors:** \`${webStats.uniqueVisitors.toLocaleString()}\` • **Install Clicks:** \`${webStats.installClicks.toLocaleString()}\``,
-          `• **All-Time Clicks:** Add to My Apps \`${webStats.userInstallClicks.toLocaleString()}\` • Add to Server \`${webStats.serverInstallClicks.toLocaleString()}\` • Navbar \`${webStats.universalInstallClicks.toLocaleString()}\``,
+          `**Traffic Summary**`,
+          `- **Pageviews:** \`${webStats.pageviews.toLocaleString()}\``,
+          `- **Unique Visitors:** \`${webStats.uniqueVisitors.toLocaleString()}\``,
+          `- **Install Clicks:** \`${webStats.installClicks.toLocaleString()}\``,
+          "",
+          `**All-Time Button Clicks**`,
+          `- **Add to My Apps:** \`${webStats.userInstallClicks.toLocaleString()}\``,
+          `- **Add to Server:** \`${webStats.serverInstallClicks.toLocaleString()}\``,
+          `- **Navbar Add to Discord:** \`${webStats.universalInstallClicks.toLocaleString()}\``,
         ]
       : [
-          "*Website traffic is currently unavailable.*",
-          "-# Make sure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in `.env`.",
+          `Website traffic is currently unavailable.`,
+          `-# Make sure \`UPSTASH_REDIS_REST_URL\` and \`UPSTASH_REDIS_REST_TOKEN\` are set in \`.env\`.`,
         ];
 
     if (webStats?.dailySeries) {
@@ -313,7 +337,12 @@ class AnalyticsCommand extends Command {
     const card3 = new ContainerBuilder()
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`### 🌐 Website Traffic (${tfMeta.label})`),
+        new TextDisplayBuilder().setContent(
+          [
+            `### 🌐 Website Traffic (${tfMeta.label})`,
+            `Live visitor metrics and install clicks tracked from **val-13t.vercel.app**.`,
+          ].join("\n"),
+        ),
       )
       .addSeparatorComponents(
         new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
@@ -385,16 +414,25 @@ class AnalyticsCommand extends Command {
       (Date.now() - (client.uptime || process.uptime() * 1000)) / 1000,
     );
 
-    const webSummary = webStats
-      ? `• **Website (${tfMeta.label}):** \`${webStats.pageviews.toLocaleString()}\` views • \`${webStats.uniqueVisitors.toLocaleString()}\` visitors • \`${webStats.installClicks.toLocaleString()}\` install clicks`
-      : "• **Website:** *Upstash Redis not configured*";
+    const webLines = webStats
+      ? [
+          `- **Website Pageviews:** \`${webStats.pageviews.toLocaleString()}\``,
+          `- **Unique Visitors:** \`${webStats.uniqueVisitors.toLocaleString()}\``,
+          `- **Install Clicks:** \`${webStats.installClicks.toLocaleString()}\``,
+        ]
+      : [`- **Website:** *Upstash Redis not configured*`];
 
     const chart = generateCommandBarChart(topCommands, totalCmds, tfMeta.label);
 
     const container = new ContainerBuilder()
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`### 📊 VAL-13T Analytics (${tfMeta.label})`),
+        new TextDisplayBuilder().setContent(
+          [
+            `### 📊 VAL-13T Analytics (${tfMeta.label})`,
+            `Overview of bot usage, database storage, and website traffic.`,
+          ].join("\n"),
+        ),
       )
       .addSeparatorComponents(
         new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
@@ -402,10 +440,14 @@ class AnalyticsCommand extends Command {
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
           [
-            `• **Servers:** \`${totalGuilds.toLocaleString()}\` • **Members:** \`${totalMembers.toLocaleString()}\` • **Commands:** \`${totalCmds.toLocaleString()}\` (\`${uniqueUsers.toLocaleString()}\` users)`,
-            `• **Accounts:** \`${dbTotals.total_accounts || 0}\` • **Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\` • **Wishlists:** \`${dbTotals.total_wishlists || 0}\``,
-            webSummary,
-            `• **Ping:** \`${client.ws.ping}ms\` • **RAM:** \`${heapUsedMb} MB\` • **Uptime:** <t:${uptimeSec}:R>`,
+            `**Bot & Commands**`,
+            `- **Servers:** \`${totalGuilds.toLocaleString()}\` (\`${totalMembers.toLocaleString()}\` members)`,
+            `- **Command Executions:** \`${totalCmds.toLocaleString()}\` (\`${uniqueUsers.toLocaleString()}\` active users)`,
+            `- **Runtime:** \`${client.ws.ping}ms\` ping • \`${heapUsedMb} MB\` RAM • Uptime <t:${uptimeSec}:R>`,
+            "",
+            `**Database & Website**`,
+            `- **Linked Accounts:** \`${dbTotals.total_accounts || 0}\` • **Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\` • **Wishlists:** \`${dbTotals.total_wishlists || 0}\``,
+            ...webLines,
           ].join("\n"),
         ),
       )
