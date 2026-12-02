@@ -70,6 +70,13 @@ module.exports = class extends Command {
 
         if (bundle.image) {
           embed.setImage(bundle.image);
+        } else {
+          embed.setDescription(
+            [
+              `Featured Bundle expires <t:${bundle.expiresAt}:R>`,
+              `-# Banner preview is not yet available from Valorant API. Use the menu below to inspect all ${items.length} items.`,
+            ].join("\n"),
+          );
         }
 
         if (hasMultipleBundles) {

@@ -422,6 +422,34 @@ const getFeaturedBundles = async (id, fallbackUsername = "Valorant Player") => {
       }
     } catch (_) {}
 
+    // Smart fallback when Riot releases a brand-new / special bundle before valorant-api.com indexes its UUID
+    if (name === "Featured Bundle") {
+      const weaponNames = resolvedItems
+        .filter((item) => item.isWeapon && item.name && item.name !== "Weapon Skin")
+        .map((item) => item.name.trim());
+      if (weaponNames.length >= 2) {
+        const firstWords = weaponNames[0].split(/\s+/);
+        let commonPrefix = [];
+        for (let i = 0; i < firstWords.length - 1; i++) {
+          const word = firstWords[i];
+          if (weaponNames.every((n) => n.split(/\s+/)[i]?.toLowerCase() === word.toLowerCase())) {
+            commonPrefix.push(word);
+          } else {
+            break;
+          }
+        }
+        if (commonPrefix.length > 0) {
+          name = `${commonPrefix.join(" ")} Bundle`;
+        }
+      }
+    }
+
+    if (!image) {
+      const cardWithBanner = resolvedItems.find((item) => item.bannerUrl);
+      const firstWeapon = resolvedItems.find((item) => item.isWeapon && item.previewUrl);
+      image = cardWithBanner?.bannerUrl || firstWeapon?.previewUrl || null;
+    }
+
     bundles.push({
       uuid: bundleUuid,
       name,
