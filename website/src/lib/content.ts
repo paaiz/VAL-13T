@@ -22,13 +22,11 @@ export const SKIN_ASSETS = {
 };
 
 export const LINKS = {
-  installUniversal: "https://discord.com/oauth2/authorize?client_id=957297626204766239",
-  installUser:
-    "https://discord.com/oauth2/authorize?client_id=957297626204766239&integration_type=1&scope=applications.commands",
-  installServer:
-    "https://discord.com/oauth2/authorize?client_id=957297626204766239&integration_type=0&scope=bot%20applications.commands&permissions=380096",
-  supportServer: "https://discord.com/invite/TXHK3ceJgh",
-  donate: "https://sociabuzz.com/val13t",
+  installUniversal: "/invite",
+  installUser: "/invite?type=user",
+  installServer: "/invite?type=server",
+  supportServer: "/support",
+  donate: "/donate",
   github: "https://github.com/paaiz/VAL-13T",
 };
 
@@ -105,7 +103,7 @@ export const COMMANDS: CommandItem[] = [
     category: "alerts",
     requiresLogin: true,
     en: "Manage 07:00 AM Daily Store DMs and send a test DM.",
-    id: "Atur Auto-DM Daily Store 07:00 WIB dan kirim test DM.",
+    id: "Atur Auto-DM Daily Store 07:00 AM dan kirim test DM.",
   },
   {
     name: "/bundles",
@@ -327,7 +325,7 @@ export const COPY = {
       titleLine1: "Store VALORANT kamu,",
       titleLine2: "langsung di Discord.",
       subtitle:
-        "Kartu Daily Store, pengingat wishlist 07:00 WIB, video upgrade skin, dan kalkulator harga VP 21 region.",
+        "Kartu Daily Store, pengingat wishlist 07:00 AM, video upgrade skin, dan kalkulator harga VP 21 region.",
       recommended: "Direkomendasikan",
       primaryCta: "Add to My Apps",
       secondaryCta: "Tambah ke Server",
@@ -339,7 +337,7 @@ export const COPY = {
       tabs: [
         { id: "store", label: "/store", caption: "Kartu Daily Store dengan video preview upgrade." },
         { id: "vp", label: "/vp-calculator", caption: "Harga VP resmi Riot di 21 region." },
-        { id: "wishlist", label: "/wishlist", caption: "Notifikasi DM otomatis jam 07:00 WIB untuk skin favorit." },
+        { id: "wishlist", label: "/wishlist", caption: "Notifikasi DM otomatis jam 07:00 AM untuk skin favorit." },
         { id: "skin", label: "/skin", caption: "Cek chroma dan video finisher tanpa perlu login." },
       ],
     },
@@ -352,7 +350,7 @@ export const COPY = {
         storeDesc: "Kartu visual store dengan harga VP, hitung mundur, dan video preview.",
         vpTitle: "Kalkulator VP 21 Region",
         vpDesc: "Harga resmi regional Riot dengan paket top-up termurah dan sisa VP.",
-        wishlistTitle: "Wishlist & Auto-DM 07:00 WIB",
+        wishlistTitle: "Wishlist & Auto-DM 07:00 AM",
         wishlistDesc: "Pantau hingga 10 skin atau terima gambar store tiap pagi di DM.",
         skinTitle: "Cari Skin & Video",
         skinDesc: "Autocomplete instan untuk cek chroma, level upgrade, dan tambah wishlist.",
