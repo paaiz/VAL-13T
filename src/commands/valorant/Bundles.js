@@ -264,7 +264,7 @@ module.exports = class extends Command {
           const chosen = levels[chosenIdx] || levels[levels.length - 1];
 
           return inter.reply({
-            content: `[🎥 **Video Preview — ${chosen.name}**](${chosen.video})`,
+            content: `[🎥 **Video Preview - ${chosen.name}**](${chosen.video})`,
             flags: MessageFlags.Ephemeral,
           });
         }
