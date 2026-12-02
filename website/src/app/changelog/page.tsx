@@ -40,123 +40,6 @@ interface GitHubRelease {
   prerelease: boolean;
 }
 
-const FALLBACK_RELEASES: ReleaseEntry[] = [
-  {
-    version: "v2.2",
-    date: "December 2026",
-    badge: "Latest",
-    sections: [
-      {
-        heading: "Features",
-        items: [
-          {
-            title: "Discord User Install",
-            description:
-              "Use VAL-13T anywhere in DMs, group chats, or any server via Add to My Apps.",
-          },
-          {
-            title: "Official VAL-13T Website",
-            description:
-              "Added dedicated /guide, /faq, and /changelog pages with live bot stats and a 1:1 Discord simulator.",
-          },
-        ],
-      },
-      {
-        heading: "Fixes",
-        items: [
-          {
-            title: "Fix Switch Account in DMs",
-            description:
-              "Resolved Missing Access errors when switching accounts inside private channels or User Install.",
-          },
-          {
-            title: "Fix `/bundles` early release fallback",
-            description:
-              "Added smart name and banner fallbacks when Riot pushes new bundles before API assets update.",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    version: "v2.1",
-    date: "November 2026",
-    sections: [
-      {
-        heading: "Features",
-        items: [
-          {
-            title: "`/vp-calculator`",
-            description:
-              "Calculate VP prices across 21 official Riot Client regions with cheapest top-up packs and leftover VP.",
-          },
-        ],
-      },
-      {
-        heading: "Improvements",
-        items: [
-          {
-            title: "Components V2 controls",
-            description:
-              "Upgraded bot mention replies and `/wishlist`, `/notification`, and `/accounts` menus to permanent Components V2.",
-          },
-        ],
-      },
-      {
-        heading: "Fixes",
-        items: [
-          {
-            title: "Fix duplicate 07:00 AM DMs",
-            description:
-              "Added concurrency locking and 07:02 AM startup catch-up protection to the daily notifier.",
-          },
-          {
-            title: "Fix expired interaction crash",
-            description:
-              "Safely handled Discord API 10062 errors during latency spikes without crashing the bot.",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    version: "v2.0",
-    date: "October 2026",
-    sections: [
-      {
-        heading: "Features",
-        items: [
-          {
-            title: "`/wishlist` & `/notification`",
-            description:
-              "Automatic 07:00 AM daily store DMs and instant alerts when a wishlisted skin appears.",
-          },
-          {
-            title: "`/skin`",
-            description:
-              "Instant skin lookup with autocomplete, VP pricing, chroma variants, and upgrade level videos.",
-          },
-          {
-            title: "`/season` & `/bundles`",
-            description:
-              "Added act countdown tracker and no-login featured bundle viewer with 30-minute caching.",
-          },
-        ],
-      },
-      {
-        heading: "Improvements",
-        items: [
-          {
-            title: "Native SQLite storage",
-            description:
-              "Migrated to zero-dependency Node.js SQLite (WAL mode) with Riot OAuth2 auto-refresh.",
-          },
-        ],
-      },
-    ],
-  },
-];
-
 function splitTitleAndDescription(raw: string): ChangelogItem {
   const boldColon = raw.match(/^\*\*(.+?)\*\*\s*:\s*(.+)$/);
   if (boldColon) {
@@ -266,10 +149,7 @@ function renderInlineMarkdown(text: string) {
   });
 }
 
-async function fetchReleases(): Promise<{
-  releases: ReleaseEntry[];
-  source: "github" | "fallback";
-}> {
+async function fetchReleases(): Promise<ReleaseEntry[]> {
   const repo = process.env.GITHUB_REPO || "paaiz/VAL-13T";
   const token = process.env.GITHUB_TOKEN;
 
@@ -282,23 +162,23 @@ async function fetchReleases(): Promise<{
       headers.Authorization = `Bearer ${token}`;
     }
 
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=15`, {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
       headers,
       next: { revalidate: 600 },
     });
 
     if (!res.ok) {
-      return { releases: FALLBACK_RELEASES, source: "fallback" };
+      return [];
     }
 
     const raw: GitHubRelease[] = await res.json();
     const published = Array.isArray(raw) ? raw.filter((r) => !r.draft) : [];
 
     if (!published.length) {
-      return { releases: FALLBACK_RELEASES, source: "fallback" };
+      return [];
     }
 
-    const mapped: ReleaseEntry[] = published.map((rel, index) => {
+    return published.map((rel, index) => {
       const formattedDate = rel.published_at
         ? new Intl.DateTimeFormat("en-US", {
             year: "numeric",
@@ -324,15 +204,13 @@ async function fetchReleases(): Promise<{
             ],
       };
     });
-
-    return { releases: mapped, source: "github" };
   } catch {
-    return { releases: FALLBACK_RELEASES, source: "fallback" };
+    return [];
   }
 }
 
 export default async function ChangelogPage() {
-  const { releases } = await fetchReleases();
+  const releases = await fetchReleases();
 
   return (
     <div className="min-h-screen bg-[#2C2D32] text-white">
@@ -350,75 +228,81 @@ export default async function ChangelogPage() {
           New features, improvements, and fixes shipped to VAL-13T.
         </p>
 
-        <div className="mt-10 space-y-6">
-          {releases.map((release) => (
-            <article
-              key={release.version}
-              className="rounded-2xl border border-white/[0.08] bg-[#232428] p-6 sm:p-7"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="rounded-full bg-[#ff4655]/15 px-3 py-0.5 font-mono text-xs font-semibold text-[#ff7b86]">
-                    {release.version}
-                  </span>
-                  {release.badge && (
-                    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
-                      {release.badge}
+        {releases.length === 0 ? (
+          <div className="mt-10 rounded-2xl border border-white/[0.08] bg-[#232428] px-6 py-14 text-center">
+            <p className="text-sm font-medium text-[#b5bac1]">No changelog yet.</p>
+          </div>
+        ) : (
+          <div className="mt-10 space-y-6">
+            {releases.map((release) => (
+              <article
+                key={release.version}
+                className="rounded-2xl border border-white/[0.08] bg-[#232428] p-6 sm:p-7"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="rounded-full bg-[#ff4655]/15 px-3 py-0.5 font-mono text-xs font-semibold text-[#ff7b86]">
+                      {release.version}
                     </span>
-                  )}
+                    {release.badge && (
+                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
+                        {release.badge}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 text-xs text-[#949ba4]">
+                    {release.date && <span>{release.date}</span>}
+                    {release.url && (
+                      <a
+                        href={release.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#b5bac1] transition-colors hover:text-white"
+                      >
+                        GitHub
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-xs text-[#949ba4]">
-                  {release.date && <span>{release.date}</span>}
-                  {release.url && (
-                    <a
-                      href={release.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#b5bac1] transition-colors hover:text-white"
-                    >
-                      GitHub
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              </div>
 
-              <div className="mt-5 space-y-6">
-                {release.sections.map((section, sIdx) => {
-                  const dotColor = getSectionDotColor(section.heading || "Updates");
-                  return (
-                    <div key={sIdx}>
-                      {section.heading && (
-                        <h2 className="mb-3 text-lg font-bold tracking-[-0.02em] text-white">
-                          {section.heading}
-                        </h2>
-                      )}
-                      <ul className="space-y-3">
-                        {section.items.map((item, idx) => (
-                          <li key={idx} className="flex items-start gap-2.5">
-                            <span
-                              className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full opacity-85 ${dotColor}`}
-                            />
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium leading-snug text-white">
-                                {renderInlineMarkdown(item.title)}
-                              </p>
-                              {item.description && (
-                                <p className="mt-0.5 text-[13px] leading-relaxed text-[#949ba4]">
-                                  {renderInlineMarkdown(item.description)}
+                <div className="mt-5 space-y-6">
+                  {release.sections.map((section, sIdx) => {
+                    const dotColor = getSectionDotColor(section.heading || "Updates");
+                    return (
+                      <div key={sIdx}>
+                        {section.heading && (
+                          <h2 className="mb-3 text-lg font-bold tracking-[-0.02em] text-white">
+                            {section.heading}
+                          </h2>
+                        )}
+                        <ul className="space-y-3">
+                          {section.items.map((item, idx) => (
+                            <li key={idx} className="flex items-start gap-2.5">
+                              <span
+                                className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full opacity-85 ${dotColor}`}
+                              />
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium leading-snug text-white">
+                                  {renderInlineMarkdown(item.title)}
                                 </p>
-                              )}
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
-          ))}
-        </div>
+                                {item.description && (
+                                  <p className="mt-0.5 text-[13px] leading-relaxed text-[#949ba4]">
+                                    {renderInlineMarkdown(item.description)}
+                                  </p>
+                                )}
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
