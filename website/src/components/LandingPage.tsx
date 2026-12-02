@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -31,6 +31,7 @@ const HOOK_PHRASES = ["right inside Discord.", "without opening.", "one command 
 
 export default function LandingPage() {
   const [cmdFilter, setCmdFilter] = useState<"all" | "shop" | "alerts" | "public">("all");
+  const cmdTabsRef = useRef<HTMLDivElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const [stats, setStats] = useState<{
@@ -86,6 +87,22 @@ export default function LandingPage() {
     updateActiveSection();
     window.addEventListener("scroll", updateActiveSection, { passive: true });
     return () => window.removeEventListener("scroll", updateActiveSection);
+  }, []);
+
+  useEffect(() => {
+    const el = cmdTabsRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0) return;
+      if ((e.deltaY > 0 && el.scrollLeft < maxScroll) || (e.deltaY < 0 && el.scrollLeft > 0)) {
+        e.preventDefault();
+        el.scrollLeft = Math.max(0, Math.min(maxScroll, el.scrollLeft + e.deltaY));
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
   useEffect(() => {
@@ -529,12 +546,22 @@ export default function LandingPage() {
               </div>
 
               <div className="relative max-w-full overflow-hidden rounded-xl border border-white/8 bg-[#232428]">
-                <div className="flex items-center gap-1.5 overflow-x-auto p-1 pr-6 scrollbar-none sm:pr-1 [&::-webkit-scrollbar]:hidden">
+                <div
+                  ref={cmdTabsRef}
+                  className="flex items-center gap-1.5 overflow-x-auto p-1 pr-6 scrollbar-none sm:pr-1 [&::-webkit-scrollbar]:hidden"
+                >
                   {(["all", "shop", "alerts", "public"] as const).map((key) => (
                     <button
                       key={key}
                       type="button"
-                      onClick={() => setCmdFilter(key)}
+                      onClick={(e) => {
+                        setCmdFilter(key);
+                        e.currentTarget.scrollIntoView({
+                          behavior: "smooth",
+                          inline: "center",
+                          block: "nearest",
+                        });
+                      }}
                       className={`cursor-pointer shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-95 ${
                         cmdFilter === key
                           ? "bg-white text-black shadow-sm"
