@@ -97,6 +97,11 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
+        <script
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="8b3fba33-306c-4b10-9e67-517d281b730a"
+        />
       </head>
       <body className="bg-[#2C2D32] text-white antialiased selection:bg-[#ff4655]/30 selection:text-white">
         <AnalyticsTracker />
