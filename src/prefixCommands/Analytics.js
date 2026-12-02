@@ -7,7 +7,6 @@ const {
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
   ActionRowBuilder,
-  StringSelectMenuBuilder,
   ButtonBuilder,
   ButtonStyle,
   MessageFlags,
@@ -43,14 +42,6 @@ const TIMEFRAME_ALIASES = {
   all: "all",
 };
 
-const SECTIONS = [
-  { id: "overview", label: "Overview", emoji: "📊", description: "Summary & daily activity chart" },
-  { id: "commands", label: "Command Usage", emoji: "⚡", description: "Top commands bar chart & stats" },
-  { id: "database", label: "Valorant Database", emoji: "🎮", description: "Linked accounts, Auto-DM & wishlist" },
-  { id: "website", label: "Website Traffic", emoji: "🌐", description: "Pageviews & visitors trend chart" },
-  { id: "runtime", label: "Bot Runtime", emoji: "🖥️", description: "RAM, uptime, ping & server scale" },
-];
-
 const getJakartaDateOffset = (daysAgo = 0) => {
   const target = new Date(Date.now() - daysAgo * 86400 * 1000);
   return new Intl.DateTimeFormat("en-CA", {
@@ -61,7 +52,7 @@ const getJakartaDateOffset = (daysAgo = 0) => {
   }).format(target);
 };
 
-const fetchWebsiteTraffic = async (timeframe, includeDailySeries = false) => {
+const fetchWebsiteTraffic = async (timeframe) => {
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!redisUrl || !redisToken) return null;
@@ -95,17 +86,14 @@ const fetchWebsiteTraffic = async (timeframe, includeDailySeries = false) => {
       ];
     }
 
-    // Optional daily series for Website Traffic chart (7d by default, 30d when 30d selected)
     const chartDays = timeframe === "30d" ? 30 : 7;
-    const chartDates = includeDailySeries
-      ? Array.from({ length: chartDays }, (_, i) => getJakartaDateOffset(chartDays - 1 - i))
-      : [];
+    const chartDates = Array.from({ length: chartDays }, (_, i) =>
+      getJakartaDateOffset(chartDays - 1 - i),
+    );
 
-    if (includeDailySeries) {
-      commands.push(["MGET", ...chartDates.map((d) => `val13t:pv:${d}`)]);
-      for (const d of chartDates) {
-        commands.push(["PFCOUNT", `val13t:uv:${d}`]);
-      }
+    commands.push(["MGET", ...chartDates.map((d) => `val13t:pv:${d}`)]);
+    for (const d of chartDates) {
+      commands.push(["PFCOUNT", `val13t:uv:${d}`]);
     }
 
     const res = await fetch(`${redisUrl.replace(/\/$/, "")}/pipeline`, {
@@ -120,7 +108,7 @@ const fetchWebsiteTraffic = async (timeframe, includeDailySeries = false) => {
 
     if (!res.ok) return null;
     const data = await res.json();
-    if (!Array.isArray(data) || data.length < 3) return null;
+    if (!Array.isArray(data) || data.length < 7 + chartDates.length) return null;
 
     const sumResult = (val) => {
       if (Array.isArray(val)) {
@@ -129,16 +117,7 @@ const fetchWebsiteTraffic = async (timeframe, includeDailySeries = false) => {
       return parseInt(val, 10) || 0;
     };
 
-    let dailySeries = null;
-    if (includeDailySeries && data.length >= 7 + chartDates.length) {
-      const pvArr = Array.isArray(data[6]?.result) ? data[6].result : [];
-      dailySeries = {
-        days: chartDays,
-        labels: chartDates.map((d) => d.slice(5)),
-        pageviews: chartDates.map((_, idx) => parseInt(pvArr[idx], 10) || 0),
-        visitors: chartDates.map((_, idx) => parseInt(data[7 + idx]?.result, 10) || 0),
-      };
-    }
+    const pvArr = Array.isArray(data[6]?.result) ? data[6].result : [];
 
     return {
       pageviews: sumResult(data[0]?.result),
@@ -147,12 +126,33 @@ const fetchWebsiteTraffic = async (timeframe, includeDailySeries = false) => {
       userInstallClicks: parseInt(data[3]?.result, 10) || 0,
       serverInstallClicks: parseInt(data[4]?.result, 10) || 0,
       universalInstallClicks: parseInt(data[5]?.result, 10) || 0,
-      dailySeries,
+      dailySeries: {
+        days: chartDays,
+        labels: chartDates.map((d) => d.slice(5)),
+        pageviews: chartDates.map((_, idx) => parseInt(pvArr[idx], 10) || 0),
+        visitors: chartDates.map((_, idx) => parseInt(data[7 + idx]?.result, 10) || 0),
+      },
     };
   } catch {
     return null;
   }
 };
+
+const buildControlsRow = (ownerId, activeTf, mode = "live") =>
+  new ActionRowBuilder().addComponents(
+    ...TIMEFRAMES.map((tf) =>
+      new ButtonBuilder()
+        .setCustomId(`analytics-tf:${ownerId}:${mode}:${tf.id}`)
+        .setLabel(tf.short)
+        .setStyle(tf.id === activeTf ? ButtonStyle.Primary : ButtonStyle.Secondary)
+        .setDisabled(tf.id === activeTf),
+    ),
+    new ButtonBuilder()
+      .setCustomId(`analytics-refresh:${ownerId}:${mode}:${activeTf}`)
+      .setLabel("Refresh")
+      .setEmoji("🔄")
+      .setStyle(ButtonStyle.Success),
+  );
 
 class AnalyticsCommand extends Command {
   constructor(...args) {
@@ -168,7 +168,10 @@ class AnalyticsCommand extends Command {
       const raw = getSystemSetting(LIVE_DASHBOARD_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      return parsed?.channelId && parsed?.messageId ? parsed : null;
+      if (parsed?.channelId && Array.isArray(parsed?.messageIds) && parsed.messageIds.length === 3) {
+        return parsed;
+      }
+      return null;
     } catch {
       return null;
     }
@@ -178,34 +181,19 @@ class AnalyticsCommand extends Command {
     setSystemSetting(LIVE_DASHBOARD_KEY, config ? JSON.stringify(config) : "");
   }
 
-  static syncLiveDashboardState(messageId, section, timeframe) {
-    const live = AnalyticsCommand.getLiveDashboardConfig();
-    if (live && live.messageId === messageId) {
-      AnalyticsCommand.saveLiveDashboardConfig({
-        ...live,
-        section,
-        timeframe,
-      });
-    }
-  }
-
-  static async buildAnalyticsPayload(
-    client,
-    section = "overview",
-    timeframe = "all",
-    ownerId = "",
-    isLive = false,
-  ) {
-    const activeTf = TIMEFRAME_ALIASES[timeframe] || "all";
-    const activeSection = SECTIONS.some((s) => s.id === section) ? section : "overview";
-    const tfMeta = TIMEFRAMES.find((t) => t.id === activeTf) || TIMEFRAMES[3];
-    const sectionMeta = SECTIONS.find((s) => s.id === activeSection) || SECTIONS[0];
+  /**
+   * Builds all 3 full-size Components V2 cards for the Live Analytics Channel:
+   * 1. Overview, Database & Runtime + Daily Command Activity Chart
+   * 2. Command Usage + Top Commands Horizontal Bar Chart
+   * 3. Website Traffic + Daily Pageviews & Visitors Chart + Control Buttons
+   */
+  static async buildMultiCardPayloads(client, timeframe = "24h", ownerId = "", isLive = true) {
+    const activeTf = TIMEFRAME_ALIASES[timeframe] || "24h";
+    const tfMeta = TIMEFRAMES.find((t) => t.id === activeTf) || TIMEFRAMES[0];
 
     const [stats, webStats] = await Promise.all([
       Promise.resolve(getCommandStats(activeTf)),
-      activeSection === "overview" || activeSection === "website"
-        ? fetchWebsiteTraffic(activeTf, activeSection === "website")
-        : Promise.resolve(null),
+      fetchWebsiteTraffic(activeTf),
     ]);
 
     const { overview, topCommands, dbTotals } = stats;
@@ -220,213 +208,272 @@ class AnalyticsCommand extends Command {
     const uptimeSec = Math.floor(
       (Date.now() - (client.uptime || process.uptime() * 1000)) / 1000,
     );
+    const nowSec = Math.floor(Date.now() / 1000);
 
-    let bodyLines = [];
-    let chartAttachment = null;
+    // --- CARD 1: Overview, Database & Runtime ---
+    const trendDays = activeTf === "30d" ? 30 : 7;
+    const trend = getDailyCommandTrend(trendDays);
+    const overviewChart = generateLineAreaChart({
+      title: `Daily Command Activity (Last ${trendDays} Days)`,
+      subtitle: "Asia/Jakarta (WIB) • Slash commands executed per day",
+      labels: trend.map((d) => d.label),
+      series: [
+        {
+          name: "Commands",
+          color: "#ff4655",
+          fill: "rgba(255, 70, 85, 0.30)",
+          values: trend.map((d) => d.count),
+        },
+      ],
+    });
 
-    if (activeSection === "overview") {
-      const webSummary = webStats
-        ? `• **Website (${tfMeta.label}):** \`${webStats.pageviews.toLocaleString()}\` views • \`${webStats.uniqueVisitors.toLocaleString()}\` visitors • \`${webStats.installClicks.toLocaleString()}\` install clicks`
-        : "• **Website:** *Upstash Redis not configured*";
-
-      bodyLines = [
-        `**Bot Scale**`,
-        `• **Servers:** \`${totalGuilds.toLocaleString()}\` • **Members:** \`${totalMembers.toLocaleString()}\``,
-        `• **Commands (${tfMeta.label}):** \`${totalCmds.toLocaleString()}\` runs by \`${uniqueUsers.toLocaleString()}\` users`,
-        "",
-        `**Database & Website**`,
-        `• **Linked Accounts:** \`${dbTotals.total_accounts || 0}\` (\`${dbTotals.total_users || 0}\` users) • **Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\``,
-        webSummary,
-        "",
-        `**Runtime**`,
-        `• **Ping:** \`${client.ws.ping}ms\` • **RAM:** \`${heapUsedMb} MB\` • **Uptime:** <t:${uptimeSec}:R>`,
-      ];
-
-      const trendDays = activeTf === "30d" ? 30 : 7;
-      const trend = getDailyCommandTrend(trendDays);
-      chartAttachment = generateLineAreaChart({
-        title: `Daily Command Activity (Last ${trendDays} Days)`,
-        subtitle: "Asia/Jakarta (WIB) • Total slash commands executed per day",
-        labels: trend.map((d) => d.label),
-        series: [
-          {
-            name: "Commands",
-            color: "#ff4655",
-            fill: "rgba(255, 70, 85, 0.30)",
-            values: trend.map((d) => d.count),
-          },
-        ],
-      });
-    } else if (activeSection === "commands") {
-      bodyLines = [
-        `**Usage Summary (${tfMeta.label})**`,
-        `• **Total Executions:** \`${totalCmds.toLocaleString()}\` • **Active Users:** \`${uniqueUsers.toLocaleString()}\` • **Active Servers:** \`${uniqueGuilds.toLocaleString()}\``,
-      ];
-
-      chartAttachment = generateCommandBarChart(topCommands, totalCmds, tfMeta.label);
-    } else if (activeSection === "database") {
-      bodyLines = [
-        `**Valorant SQLite Storage**`,
-        `• **Linked Accounts:** \`${dbTotals.total_accounts || 0}\` across \`${dbTotals.total_users || 0}\` Discord users`,
-        `• **Daily Store Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\` accounts enabled`,
-        `• **Wishlist Entries:** \`${dbTotals.total_wishlists || 0}\` skins tracked by \`${dbTotals.users_with_wishlist || 0}\` users`,
-      ];
-    } else if (activeSection === "website") {
-      if (webStats) {
-        bodyLines = [
-          `**Traffic (${tfMeta.label})**`,
-          `• **Pageviews:** \`${webStats.pageviews.toLocaleString()}\` • **Unique Visitors:** \`${webStats.uniqueVisitors.toLocaleString()}\` • **Install Clicks:** \`${webStats.installClicks.toLocaleString()}\``,
-          "",
-          `**All-Time Install Click Breakdown**`,
-          `• **Add to My Apps:** \`${webStats.userInstallClicks.toLocaleString()}\` • **Add to Server:** \`${webStats.serverInstallClicks.toLocaleString()}\` • **Navbar CTA:** \`${webStats.universalInstallClicks.toLocaleString()}\``,
-        ];
-
-        if (webStats.dailySeries) {
-          chartAttachment = generateLineAreaChart({
-            title: `Website Traffic (Last ${webStats.dailySeries.days} Days)`,
-            subtitle: "val-13t.vercel.app • Daily pageviews & unique visitors",
-            labels: webStats.dailySeries.labels,
-            series: [
-              {
-                name: "Pageviews",
-                color: "#ff4655",
-                fill: "rgba(255, 70, 85, 0.28)",
-                values: webStats.dailySeries.pageviews,
-              },
-              {
-                name: "Visitors",
-                color: "#23a55a",
-                fill: "rgba(35, 165, 90, 0.22)",
-                values: webStats.dailySeries.visitors,
-              },
-            ],
-          });
-        }
-      } else {
-        bodyLines = [
-          "*Website traffic is currently unavailable.*",
-          "-# Make sure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in `.env`.",
-        ];
-      }
-    } else if (activeSection === "runtime") {
-      bodyLines = [
-        `**System & Gateway**`,
-        `• **RAM (Heap / RSS):** \`${heapUsedMb} MB\` / \`${rssMb} MB\``,
-        `• **WebSocket Ping:** \`${client.ws.ping}ms\``,
-        `• **Uptime:** <t:${uptimeSec}:R>`,
-        `• **Node.js:** \`${process.version}\``,
-        "",
-        `**Discord Cache**`,
-        `• **Guilds:** \`${totalGuilds.toLocaleString()}\``,
-        `• **Total Members:** \`${totalMembers.toLocaleString()}\``,
-        `• **Loaded Slash Commands:** \`${client.commands.size}\``,
-      ];
-    }
-
-    const sectionSelect = new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId(`analytics-section:${ownerId}:${activeTf}`)
-        .setPlaceholder("Select analytics section...")
-        .addOptions(
-          SECTIONS.map((s) => ({
-            label: s.label,
-            value: s.id,
-            description: s.description,
-            emoji: s.emoji,
-            default: s.id === activeSection,
-          })),
-        ),
-    );
-
-    const controlsRow = new ActionRowBuilder().addComponents(
-      ...TIMEFRAMES.map((tf) =>
-        new ButtonBuilder()
-          .setCustomId(`analytics-tf:${ownerId}:${activeSection}:${tf.id}`)
-          .setLabel(tf.short)
-          .setStyle(tf.id === activeTf ? ButtonStyle.Primary : ButtonStyle.Secondary)
-          .setDisabled(tf.id === activeTf),
-      ),
-      new ButtonBuilder()
-        .setCustomId(`analytics-refresh:${ownerId}:${activeSection}:${activeTf}`)
-        .setLabel("Refresh")
-        .setEmoji("🔄")
-        .setStyle(ButtonStyle.Success),
-    );
-
-    const footerNote = isLive
-      ? `-# 🟢 Live Dashboard • Auto-updates every 5m • Last updated <t:${Math.floor(Date.now() / 1000)}:R>`
-      : `-# VAL-13T Analytics • Updated <t:${Math.floor(Date.now() / 1000)}:R>`;
-
-    const container = new ContainerBuilder()
+    const card1 = new ContainerBuilder()
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
-          `### ${sectionMeta.emoji} VAL-13T Analytics — ${sectionMeta.label} (${tfMeta.label})`,
+          `### 📊 VAL-13T Overview & Runtime (${tfMeta.label})`,
         ),
       )
       .addSeparatorComponents(
         new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
       )
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(bodyLines.join("\n")));
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          [
+            `**Bot Scale & Runtime**`,
+            `• **Servers:** \`${totalGuilds.toLocaleString()}\` • **Members:** \`${totalMembers.toLocaleString()}\` • **Slash Commands:** \`${client.commands.size}\``,
+            `• **Ping:** \`${client.ws.ping}ms\` • **RAM:** \`${heapUsedMb} MB / ${rssMb} MB\` • **Uptime:** <t:${uptimeSec}:R>`,
+            "",
+            `**Valorant Database**`,
+            `• **Linked Accounts:** \`${dbTotals.total_accounts || 0}\` (\`${dbTotals.total_users || 0}\` users) • **Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\` • **Wishlists:** \`${dbTotals.total_wishlists || 0}\``,
+          ].join("\n"),
+        ),
+      )
+      .addMediaGalleryComponents(
+        new MediaGalleryBuilder().addItems(
+          new MediaGalleryItemBuilder().setURL("attachment://analytics-chart.png"),
+        ),
+      );
 
-    if (chartAttachment) {
-      container.addMediaGalleryComponents(
+    // --- CARD 2: Command Usage + Top Commands Bar Chart ---
+    const commandsChart = generateCommandBarChart(topCommands, totalCmds, tfMeta.label);
+    const card2 = new ContainerBuilder()
+      .setAccentColor(0xff4655)
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(`### ⚡ Command Usage (${tfMeta.label})`),
+      )
+      .addSeparatorComponents(
+        new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+      )
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          `• **Total Executions:** \`${totalCmds.toLocaleString()}\` • **Active Users:** \`${uniqueUsers.toLocaleString()}\` • **Active Servers:** \`${uniqueGuilds.toLocaleString()}\``,
+        ),
+      )
+      .addMediaGalleryComponents(
+        new MediaGalleryBuilder().addItems(
+          new MediaGalleryItemBuilder().setURL("attachment://analytics-chart.png"),
+        ),
+      );
+
+    // --- CARD 3: Website Traffic + Controls ---
+    let webChart = null;
+    const webLines = webStats
+      ? [
+          `• **Pageviews:** \`${webStats.pageviews.toLocaleString()}\` • **Unique Visitors:** \`${webStats.uniqueVisitors.toLocaleString()}\` • **Install Clicks:** \`${webStats.installClicks.toLocaleString()}\``,
+          `• **All-Time Clicks:** Add to My Apps \`${webStats.userInstallClicks.toLocaleString()}\` • Add to Server \`${webStats.serverInstallClicks.toLocaleString()}\` • Navbar \`${webStats.universalInstallClicks.toLocaleString()}\``,
+        ]
+      : [
+          "*Website traffic is currently unavailable.*",
+          "-# Make sure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in `.env`.",
+        ];
+
+    if (webStats?.dailySeries) {
+      webChart = generateLineAreaChart({
+        title: `Website Traffic (Last ${webStats.dailySeries.days} Days)`,
+        subtitle: "val-13t.vercel.app • Daily pageviews & unique visitors",
+        labels: webStats.dailySeries.labels,
+        series: [
+          {
+            name: "Pageviews",
+            color: "#ff4655",
+            fill: "rgba(255, 70, 85, 0.28)",
+            values: webStats.dailySeries.pageviews,
+          },
+          {
+            name: "Visitors",
+            color: "#23a55a",
+            fill: "rgba(35, 165, 90, 0.22)",
+            values: webStats.dailySeries.visitors,
+          },
+        ],
+      });
+    }
+
+    const card3 = new ContainerBuilder()
+      .setAccentColor(0xff4655)
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(`### 🌐 Website Traffic (${tfMeta.label})`),
+      )
+      .addSeparatorComponents(
+        new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+      )
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(webLines.join("\n")));
+
+    if (webChart) {
+      card3.addMediaGalleryComponents(
         new MediaGalleryBuilder().addItems(
           new MediaGalleryItemBuilder().setURL("attachment://analytics-chart.png"),
         ),
       );
     }
 
-    container
+    card3
       .addSeparatorComponents(
         new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
       )
-      .addActionRowComponents(sectionSelect)
-      .addActionRowComponents(controlsRow)
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(footerNote));
+      .addActionRowComponents(buildControlsRow(ownerId, activeTf, isLive ? "live" : "single"))
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          isLive
+            ? `-# 🟢 Live Dashboard • Auto-updates every 5m • Last updated <t:${nowSec}:R>`
+            : `-# VAL-13T Analytics • Updated <t:${nowSec}:R>`,
+        ),
+      );
+
+    return [
+      {
+        components: [card1],
+        files: [overviewChart],
+        attachments: [],
+        flags: MessageFlags.IsComponentsV2,
+      },
+      {
+        components: [card2],
+        files: [commandsChart],
+        attachments: [],
+        flags: MessageFlags.IsComponentsV2,
+      },
+      {
+        components: [card3],
+        files: webChart ? [webChart] : [],
+        attachments: [],
+        flags: MessageFlags.IsComponentsV2,
+      },
+    ];
+  }
+
+  /**
+   * Builds a compact single-card summary for one-off `v-analytics [tf]` usage outside live channels.
+   */
+  static async buildSingleCardPayload(client, timeframe = "all", ownerId = "") {
+    const activeTf = TIMEFRAME_ALIASES[timeframe] || "all";
+    const tfMeta = TIMEFRAMES.find((t) => t.id === activeTf) || TIMEFRAMES[3];
+
+    const [stats, webStats] = await Promise.all([
+      Promise.resolve(getCommandStats(activeTf)),
+      fetchWebsiteTraffic(activeTf),
+    ]);
+
+    const { overview, topCommands, dbTotals } = stats;
+    const totalCmds = overview.total_commands || 0;
+    const uniqueUsers = overview.unique_users || 0;
+    const totalGuilds = client.guilds.cache.size;
+    const totalMembers = client.guilds.cache.reduce((a, g) => a + (g.memberCount || 0), 0);
+    const heapUsedMb = (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1);
+    const uptimeSec = Math.floor(
+      (Date.now() - (client.uptime || process.uptime() * 1000)) / 1000,
+    );
+
+    const webSummary = webStats
+      ? `• **Website (${tfMeta.label}):** \`${webStats.pageviews.toLocaleString()}\` views • \`${webStats.uniqueVisitors.toLocaleString()}\` visitors • \`${webStats.installClicks.toLocaleString()}\` install clicks`
+      : "• **Website:** *Upstash Redis not configured*";
+
+    const chart = generateCommandBarChart(topCommands, totalCmds, tfMeta.label);
+
+    const container = new ContainerBuilder()
+      .setAccentColor(0xff4655)
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(`### 📊 VAL-13T Analytics (${tfMeta.label})`),
+      )
+      .addSeparatorComponents(
+        new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+      )
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          [
+            `• **Servers:** \`${totalGuilds.toLocaleString()}\` • **Members:** \`${totalMembers.toLocaleString()}\` • **Commands:** \`${totalCmds.toLocaleString()}\` (\`${uniqueUsers.toLocaleString()}\` users)`,
+            `• **Accounts:** \`${dbTotals.total_accounts || 0}\` • **Auto-DM:** \`${dbTotals.auto_dm_accounts || 0}\` • **Wishlists:** \`${dbTotals.total_wishlists || 0}\``,
+            webSummary,
+            `• **Ping:** \`${client.ws.ping}ms\` • **RAM:** \`${heapUsedMb} MB\` • **Uptime:** <t:${uptimeSec}:R>`,
+          ].join("\n"),
+        ),
+      )
+      .addMediaGalleryComponents(
+        new MediaGalleryBuilder().addItems(
+          new MediaGalleryItemBuilder().setURL("attachment://analytics-chart.png"),
+        ),
+      )
+      .addSeparatorComponents(
+        new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+      )
+      .addActionRowComponents(buildControlsRow(ownerId, activeTf, "single"))
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          `-# Tip: Use \`v-analytics setup #channel\` for the 3-card live dashboard • Updated <t:${Math.floor(Date.now() / 1000)}:R>`,
+        ),
+      );
 
     return {
       components: [container],
-      files: chartAttachment ? [chartAttachment] : [],
+      files: [chart],
       attachments: [],
       flags: MessageFlags.IsComponentsV2,
     };
   }
 
-  static async refreshLiveDashboard(client) {
+  static async refreshLiveDashboard(client, overrideTimeframe = null) {
     const live = AnalyticsCommand.getLiveDashboardConfig();
-    if (!live) return;
+    if (!live) return false;
+
+    const activeTf = overrideTimeframe ? TIMEFRAME_ALIASES[overrideTimeframe] || live.timeframe : live.timeframe || "24h";
+    if (overrideTimeframe && activeTf !== live.timeframe) {
+      AnalyticsCommand.saveLiveDashboardConfig({ ...live, timeframe: activeTf });
+    }
 
     try {
       const channel = await client.channels.fetch(live.channelId).catch(() => null);
       if (!channel || !channel.isTextBased()) {
         client.logger.warn("[ANALYTICS-LIVE] Configured channel not found. Disabling live dashboard.");
         AnalyticsCommand.saveLiveDashboardConfig(null);
-        return;
+        return false;
       }
 
-      const msg = await channel.messages.fetch(live.messageId).catch(() => null);
-      if (!msg) {
-        client.logger.warn("[ANALYTICS-LIVE] Dashboard message was deleted. Disabling live dashboard.");
-        AnalyticsCommand.saveLiveDashboardConfig(null);
-        return;
-      }
-
-      const payload = await AnalyticsCommand.buildAnalyticsPayload(
+      const payloads = await AnalyticsCommand.buildMultiCardPayloads(
         client,
-        live.section || "overview",
-        live.timeframe || "24h",
+        activeTf,
         live.ownerId || "",
         true,
       );
 
-      await msg.edit(payload);
+      for (let i = 0; i < 3; i++) {
+        const msg = await channel.messages.fetch(live.messageIds[i]).catch(() => null);
+        if (!msg) {
+          client.logger.warn("[ANALYTICS-LIVE] A dashboard card was deleted. Disabling live dashboard.");
+          AnalyticsCommand.saveLiveDashboardConfig(null);
+          return false;
+        }
+        await msg.edit(payloads[i]);
+      }
+
+      return true;
     } catch (err) {
       if (err?.code === 10008 || err?.code === 10003) {
         AnalyticsCommand.saveLiveDashboardConfig(null);
       } else {
         client.logger.err(`[ANALYTICS-LIVE] Failed to refresh dashboard: ${err.message}`);
       }
+      return false;
     }
   }
 
@@ -443,31 +490,33 @@ class AnalyticsCommand extends Command {
         return message.reply({ content: "Please specify a valid text channel!" });
       }
 
-      const initialPayload = await AnalyticsCommand.buildAnalyticsPayload(
+      const payloads = await AnalyticsCommand.buildMultiCardPayloads(
         this.client,
-        "overview",
         "24h",
         message.author.id,
         true,
       );
 
-      const sent = await targetChannel.send({
-        components: initialPayload.components,
-        files: initialPayload.files,
-        flags: initialPayload.flags,
-      });
+      const messageIds = [];
+      for (const payload of payloads) {
+        const sent = await targetChannel.send({
+          components: payload.components,
+          files: payload.files,
+          flags: payload.flags,
+        });
+        messageIds.push(sent.id);
+      }
 
       AnalyticsCommand.saveLiveDashboardConfig({
         channelId: targetChannel.id,
-        messageId: sent.id,
-        section: "overview",
+        messageIds,
         timeframe: "24h",
         ownerId: message.author.id,
       });
 
       if (targetChannel.id !== message.channel.id) {
         return message.reply({
-          content: `Live Analytics Dashboard is now active in ${targetChannel} and will auto-update every **5 minutes**!`,
+          content: `3-Card Live Analytics Dashboard is now active in ${targetChannel} and will auto-update every **5 minutes**!`,
         });
       }
       return;
@@ -485,12 +534,10 @@ class AnalyticsCommand extends Command {
     }
 
     const activeTf = TIMEFRAME_ALIASES[sub] || "all";
-    const payload = await AnalyticsCommand.buildAnalyticsPayload(
+    const payload = await AnalyticsCommand.buildSingleCardPayload(
       this.client,
-      "overview",
       activeTf,
       message.author.id,
-      false,
     );
 
     return message.reply({

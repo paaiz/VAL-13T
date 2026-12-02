@@ -4,7 +4,7 @@ const AnalyticsCommand = require("../../../prefixCommands/Analytics");
 
 module.exports = class extends Interaction {
   async run(interaction) {
-    const [, ownerId, section = "overview", selectedTf = "all"] = interaction.customId.split(":");
+    const [, ownerId, mode = "single", selectedTf = "all"] = interaction.customId.split(":");
 
     if (
       !this.client.utils.checkOwner(interaction.user.id) &&
@@ -19,18 +19,15 @@ module.exports = class extends Interaction {
 
     await interaction.deferUpdate();
 
-    const live = AnalyticsCommand.getLiveDashboardConfig();
-    const isLive = Boolean(live && live.messageId === interaction.message?.id);
-    if (isLive) {
-      AnalyticsCommand.syncLiveDashboardState(interaction.message.id, section, selectedTf);
+    if (mode === "live") {
+      await AnalyticsCommand.refreshLiveDashboard(this.client, selectedTf);
+      return;
     }
 
-    const payload = await AnalyticsCommand.buildAnalyticsPayload(
+    const payload = await AnalyticsCommand.buildSingleCardPayload(
       this.client,
-      section,
       selectedTf,
       ownerId || interaction.user.id,
-      isLive,
     );
 
     return interaction.editReply(payload);
