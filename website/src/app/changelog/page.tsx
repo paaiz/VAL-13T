@@ -162,17 +162,26 @@ async function fetchReleases(): Promise<ReleaseEntry[]> {
       headers.Authorization = `Bearer ${token}`;
     }
 
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
-      headers,
-      next: { revalidate: 60 },
-    });
+    const [listRes, latestRes] = await Promise.all([
+      fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
+        headers,
+        next: { revalidate: 60 },
+      }),
+      fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+        headers,
+        next: { revalidate: 60 },
+      }),
+    ]);
 
-    if (!res.ok) {
-      return [];
-    }
-
-    const raw: GitHubRelease[] = await res.json();
+    const raw: GitHubRelease[] = listRes.ok ? await listRes.json() : [];
     const published = Array.isArray(raw) ? raw.filter((r) => !r.draft) : [];
+
+    if (latestRes.ok) {
+      const latest: GitHubRelease = await latestRes.json();
+      if (latest && !latest.draft && !published.some((r) => r.tag_name === latest.tag_name)) {
+        published.unshift(latest);
+      }
+    }
 
     if (!published.length) {
       return [];
