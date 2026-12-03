@@ -15,6 +15,7 @@ const {
   getAccountByPuuid,
   getFallbackAccounts,
   updateAccountSession,
+  recordStoreAppearance,
 } = require("../../database/Database");
 const { loadWeaponSkins, getCachedSkins } = require("./Cache");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
@@ -188,14 +189,17 @@ const getBalances = async (id) => {
  * Retrieves the daily store for a user using Storefront v3 (POST).
  */
 const getDailyStore = async (id, puuid = null) => {
+  let resolvedPuuid = puuid;
   const response = await requestWithReauth(
     id,
-    (user, headers) =>
-      axios.post(
+    (user, headers) => {
+      resolvedPuuid = user.puuid;
+      return axios.post(
         `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
         {},
         { headers },
-      ),
+      );
+    },
     puuid,
   );
 
@@ -243,6 +247,12 @@ const getDailyStore = async (id, puuid = null) => {
         directPrice !== undefined ? Promise.resolve(directPrice) : getWeaponPrice(id, skinUuid),
     };
   }
+
+  try {
+    if (resolvedPuuid) {
+      recordStoreAppearance(resolvedPuuid, Object.values(skins));
+    }
+  } catch (_) {}
 
   return { ...skins, convertedStoreDuration };
 };

@@ -3,6 +3,7 @@ const accounts = require("./accounts");
 const wishlist = require("./wishlist");
 const settings = require("./settings");
 const analytics = require("./analytics");
+const storeStats = require("./storeStats");
 
 module.exports = {
   ...connection,
@@ -10,4 +11,5 @@ module.exports = {
   ...wishlist,
   ...settings,
   ...analytics,
+  ...storeStats,
 };

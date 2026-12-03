@@ -66,6 +66,26 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_cmd_logs_created_at ON command_logs(created_at);
   CREATE INDEX IF NOT EXISTS idx_cmd_logs_command_name ON command_logs(command_name);
+
+  CREATE TABLE IF NOT EXISTS store_scans (
+    scan_date TEXT NOT NULL,
+    account_hash TEXT NOT NULL,
+    scanned_at INTEGER NOT NULL,
+    PRIMARY KEY (scan_date, account_hash)
+  );
+
+  CREATE TABLE IF NOT EXISTS store_appearances (
+    scan_date TEXT NOT NULL,
+    account_hash TEXT NOT NULL,
+    skin_uuid TEXT NOT NULL,
+    skin_name TEXT NOT NULL,
+    scanned_at INTEGER NOT NULL,
+    PRIMARY KEY (scan_date, account_hash, skin_uuid)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_store_scans_scanned_at ON store_scans(scanned_at);
+  CREATE INDEX IF NOT EXISTS idx_store_app_scanned_at ON store_appearances(scanned_at);
+  CREATE INDEX IF NOT EXISTS idx_store_app_skin_uuid ON store_appearances(skin_uuid);
 `);
 
 try {
