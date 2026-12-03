@@ -1,11 +1,18 @@
-const { createCanvas } = require("@napi-rs/canvas");
+const { createCanvas, GlobalFonts } = require("@napi-rs/canvas");
 const { AttachmentBuilder } = require("discord.js");
 const { Chart, registerables } = require("chart.js");
+const path = require("path");
+
+GlobalFonts.registerFromPath(
+  path.resolve(__dirname, "../../../assets/fonts/Latinotype-EstandarRd-Regular.otf"),
+  "Latino Type Standard",
+);
 
 Chart.register(...registerables);
 
 const WIDTH = 1400;
-const HEIGHT = 620;
+const HEIGHT = 640;
+const CHART_FONT = '"Latino Type Standard", sans-serif';
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   const radius = Math.min(r, w / 2, h / 2);
@@ -35,7 +42,12 @@ const cardBackgroundPlugin = {
   },
 };
 
-function renderChartToAttachment(config, extraPlugins = [], height = HEIGHT) {
+function renderChartToAttachment(
+  config,
+  extraPlugins = [],
+  height = HEIGHT,
+  fileName = "analytics-chart.png",
+) {
   const canvas = createCanvas(WIDTH, height);
   canvas.style = {
     width: `${WIDTH}px`,
@@ -57,7 +69,7 @@ function renderChartToAttachment(config, extraPlugins = [], height = HEIGHT) {
   const buffer = canvas.toBuffer("image/png");
   chart.destroy();
 
-  return new AttachmentBuilder(buffer, { name: "analytics-chart.png" });
+  return new AttachmentBuilder(buffer, { name: fileName });
 }
 
 /**
@@ -68,7 +80,7 @@ function generateCommandBarChart(allCommands = [], totalCmds = 0, tfLabel = "All
   const items = allCommands.length ? allCommands : [{ command_name: "No data", count: 0 }];
   const labels = items.map((i) => i.command_name);
   const counts = items.map((i) => i.count || 0);
-  const dynamicHeight = Math.max(HEIGHT, 190 + items.length * 46);
+  const dynamicHeight = Math.max(HEIGHT, 220 + items.length * 56);
 
   const barValueLabelsPlugin = {
     id: "barValueLabels",
@@ -77,7 +89,7 @@ function generateCommandBarChart(allCommands = [], totalCmds = 0, tfLabel = "All
       const { ctx } = chart;
       const meta = chart.getDatasetMeta(0);
       ctx.save();
-      ctx.font = "700 20px sans-serif";
+      ctx.font = `700 24px ${CHART_FONT}`;
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
@@ -86,7 +98,7 @@ function generateCommandBarChart(allCommands = [], totalCmds = 0, tfLabel = "All
         const count = counts[idx] || 0;
         const pct = totalCmds > 0 ? ((count / totalCmds) * 100).toFixed(1) : "0.0";
         ctx.fillStyle = count > 0 ? "#ffffff" : "#6e7380";
-        ctx.fillText(`${count.toLocaleString()} (${pct}%)`, bar.x + 14, bar.y);
+        ctx.fillText(`${count.toLocaleString("en-US")} (${pct}%)`, bar.x + 16, bar.y);
       });
       ctx.restore();
     },
@@ -114,16 +126,16 @@ function generateCommandBarChart(allCommands = [], totalCmds = 0, tfLabel = "All
               grad.addColorStop(1, "#ff7b86");
               return grad;
             },
-            borderRadius: 10,
+            borderRadius: 12,
             borderSkipped: false,
-            barThickness: 26,
+            barThickness: 32,
           },
         ],
       },
       options: {
         indexAxis: "y",
         layout: {
-          padding: { top: 34, right: 200, bottom: 28, left: 32 },
+          padding: { top: 32, right: 230, bottom: 30, left: 28 },
         },
         plugins: {
           legend: { display: false },
@@ -132,27 +144,27 @@ function generateCommandBarChart(allCommands = [], totalCmds = 0, tfLabel = "All
             text: `All Commands Usage (${tfLabel})`,
             align: "start",
             color: "#ffffff",
-            font: { size: 32, weight: "bold", family: "sans-serif" },
-            padding: { bottom: 6 },
+            font: { size: 38, weight: "700", family: CHART_FONT },
+            padding: { bottom: 8 },
           },
           subtitle: {
             display: true,
-            text: `${items.length} commands • Total executions: ${totalCmds.toLocaleString()}`,
+            text: `${items.length} commands • Total executions: ${totalCmds.toLocaleString("en-US")}`,
             align: "start",
-            color: "#949ba4",
-            font: { size: 22, weight: "500", family: "sans-serif" },
-            padding: { bottom: 24 },
+            color: "#b5bac1",
+            font: { size: 24, weight: "500", family: CHART_FONT },
+            padding: { bottom: 22 },
           },
         },
         scales: {
           x: {
             beginAtZero: true,
             suggestedMax: 5,
-            grid: { color: "rgba(255, 255, 255, 0.06)" },
+            grid: { color: "rgba(255, 255, 255, 0.07)" },
             border: { display: false },
             ticks: {
-              color: "#949ba4",
-              font: { size: 20, family: "sans-serif" },
+              color: "#b5bac1",
+              font: { size: 22, family: CHART_FONT },
               precision: 0,
             },
           },
@@ -161,8 +173,8 @@ function generateCommandBarChart(allCommands = [], totalCmds = 0, tfLabel = "All
             border: { display: false },
             ticks: {
               color: "#ffffff",
-              font: { size: 21, weight: "600", family: "sans-serif" },
-              padding: 12,
+              font: { size: 25, weight: "600", family: CHART_FONT },
+              padding: 14,
             },
           },
         },
@@ -223,7 +235,7 @@ function generateLineAreaChart({ title, subtitle, labels = [], series = [] }) {
             boxWidth: 14,
             boxHeight: 14,
             padding: 24,
-            font: { size: 22, weight: "600", family: "sans-serif" },
+            font: { size: 24, weight: "600", family: CHART_FONT },
           },
         },
         title: {
@@ -231,16 +243,16 @@ function generateLineAreaChart({ title, subtitle, labels = [], series = [] }) {
           text: title,
           align: "start",
           color: "#ffffff",
-          font: { size: 32, weight: "bold", family: "sans-serif" },
-          padding: { bottom: 6 },
+          font: { size: 38, weight: "700", family: CHART_FONT },
+          padding: { bottom: 8 },
         },
         subtitle: {
           display: Boolean(subtitle),
           text: subtitle || "",
           align: "start",
-          color: "#949ba4",
-          font: { size: 22, weight: "500", family: "sans-serif" },
-          padding: { bottom: 16 },
+          color: "#b5bac1",
+          font: { size: 24, weight: "500", family: CHART_FONT },
+          padding: { bottom: 20 },
         },
       },
       scales: {
@@ -249,23 +261,23 @@ function generateLineAreaChart({ title, subtitle, labels = [], series = [] }) {
           border: { display: false },
           ticks: {
             color: "#b5bac1",
-            font: { size: 20, family: "sans-serif" },
+            font: { size: 22, family: CHART_FONT },
             maxTicksLimit: 7,
             maxRotation: 0,
-            padding: 10,
+            padding: 12,
           },
         },
         y: {
           beginAtZero: true,
           suggestedMax: 5,
-          grid: { color: "rgba(255, 255, 255, 0.06)" },
+          grid: { color: "rgba(255, 255, 255, 0.07)" },
           border: { display: false },
           ticks: {
             color: "#b5bac1",
-            font: { size: 20, family: "sans-serif" },
+            font: { size: 22, family: CHART_FONT },
             precision: 0,
             maxTicksLimit: 5,
-            padding: 10,
+            padding: 12,
           },
         },
       },
@@ -273,7 +285,147 @@ function generateLineAreaChart({ title, subtitle, labels = [], series = [] }) {
   });
 }
 
+/**
+ * Generates a HiDPI horizontal bar chart for /store-chance Top 10 skins.
+ */
+function generateStoreChanceBarChart(
+  skins = [],
+  totalScans = 0,
+  { title = "", tfLabel = "All Time", mode = "desc", page = 1, totalPages = 1 } = {},
+) {
+  const isRarest = mode === "asc";
+  const fontFamily = '"Latino Type Standard", sans-serif';
+  const items = skins.length ? skins : [{ name: "No data yet", count: 0, chance: 0, rank: 0 }];
+  const labels = items.map((item, idx) => {
+    const cleanName = String(item.name || "Unknown").slice(0, 26);
+    const rankNum = item.rank || idx + 1;
+    return skins.length ? `#${rankNum}  ${cleanName}` : cleanName;
+  });
+  const chances = items.map((item) => Number((item.chance || 0).toFixed(2)));
+  const counts = items.map((item) => item.count || 0);
+  const maxVal = Math.max(...chances, 1);
+  const dynamicHeight = Math.max(640, 220 + items.length * 60);
+
+  const barValueLabelsPlugin = {
+    id: "storeChanceLabels",
+    afterDatasetsDraw(chart) {
+      if (!skins.length) return;
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      ctx.save();
+      ctx.font = `700 25px ${fontFamily}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+
+      meta.data.forEach((bar, idx) => {
+        const pct = chances[idx].toFixed(2);
+        const cnt = counts[idx];
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`${pct}% (${cnt.toLocaleString("en-US")}x)`, bar.x + 16, bar.y);
+      });
+      ctx.restore();
+    },
+  };
+
+  return renderChartToAttachment(
+    {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Appearance Chance (%)",
+            data: chances,
+            backgroundColor: (ctx) => {
+              const chartArea = ctx.chart.chartArea;
+              if (!chartArea) return isRarest ? "#38bdf8" : "#ff4655";
+              const grad = ctx.chart.ctx.createLinearGradient(
+                chartArea.left,
+                0,
+                chartArea.right,
+                0,
+              );
+              if (isRarest) {
+                grad.addColorStop(0, "#38bdf8");
+                grad.addColorStop(1, "#818cf8");
+              } else {
+                grad.addColorStop(0, "#ff4655");
+                grad.addColorStop(1, "#ff7b86");
+              }
+              return grad;
+            },
+            borderRadius: 12,
+            borderSkipped: false,
+            barThickness: 34,
+            minBarLength: 8,
+          },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        layout: {
+          padding: { top: 32, right: 230, bottom: 30, left: 28 },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+          title: {
+            display: true,
+            text:
+              title ||
+              (isRarest
+                ? `Lowest Chance Store Skins - ${tfLabel}`
+                : `Best Chance Store Skins - ${tfLabel}`),
+            align: "start",
+            color: "#ffffff",
+            font: { size: 38, weight: "700", family: fontFamily },
+            padding: { bottom: 8 },
+          },
+          subtitle: {
+            display: true,
+            text:
+              totalScans > 0
+                ? `Observed across ${totalScans.toLocaleString("en-US")} daily stores  •  Page ${page}/${totalPages}`
+                : "Waiting for daily store scans to be collected",
+            align: "start",
+            color: "#b5bac1",
+            font: { size: 24, weight: "500", family: fontFamily },
+            padding: { bottom: 22 },
+          },
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            suggestedMax: maxVal * 1.2,
+            grid: { color: "rgba(255, 255, 255, 0.07)" },
+            border: { display: false },
+            ticks: {
+              color: "#b5bac1",
+              font: { size: 22, family: fontFamily },
+              callback: (v) => `${Number(v).toFixed(1)}%`,
+              maxTicksLimit: 6,
+            },
+          },
+          y: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: "#ffffff",
+              font: { size: 26, weight: "600", family: fontFamily },
+              padding: 14,
+            },
+          },
+        },
+      },
+    },
+    [barValueLabelsPlugin],
+    dynamicHeight,
+    "store-chance.png",
+  );
+}
+
 module.exports = {
   generateCommandBarChart,
   generateLineAreaChart,
+  generateStoreChanceBarChart,
 };
