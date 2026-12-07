@@ -1,8 +1,10 @@
 const Interaction = require("../../../structures/Interaction");
+const { MessageFlags } = require("discord.js");
 const { getUser } = require("../../../structures/valorant/Valorant");
 const { getDailyStore } = require("../../../structures/valorant/util/Shop");
 const { generateDailyStoreImage } = require("../../../structures/valorant/util/StoreDesign");
 const { promptAccountSwitch } = require("../../../structures/valorant/util/AccountSwitcher");
+const { getUserSettings, formatRiotTag } = require("../../../structures/database/Database");
 const StoreCommand = require("../../../commands/valorant/Store");
 
 module.exports = class extends Interaction {
@@ -19,7 +21,7 @@ module.exports = class extends Interaction {
         const nextUser = getUser(interaction.user.id);
 
         const nextEmbed = StoreCommand.buildStoreEmbed(
-          nextUser.username,
+          formatRiotTag(interaction.user.id, nextUser.username),
           interaction.user.displayAvatarURL(),
           nextStore.convertedStoreDuration,
         );
@@ -42,10 +44,12 @@ module.exports = class extends Interaction {
         // In User Install / external DM contexts, the bot cannot edit the channel message directly (Missing Access).
         // Fall back to sending the switched account's store via the interaction webhook.
         if (!edited) {
+          const settings = getUserSettings(interaction.user.id);
           await switchInter.followUp({
             embeds: [nextEmbed],
             files: [nextImage],
             components: nextComponents,
+            ...(settings.privateMode ? { flags: MessageFlags.Ephemeral } : {}),
           });
         }
       },

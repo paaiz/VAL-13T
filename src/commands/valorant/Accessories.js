@@ -10,6 +10,7 @@ const {
 const { getAccessoryStore, buildReloginComponents } = require("../../structures/valorant/util/Shop");
 const { getUserAccounts } = require("../../structures/valorant/Valorant");
 const { promptAccountSwitch } = require("../../structures/valorant/util/AccountSwitcher");
+const { getUserSettings, formatRiotTag } = require("../../structures/database/Database");
 
 module.exports = class extends Command {
   constructor(...args) {
@@ -26,7 +27,8 @@ module.exports = class extends Command {
   }
 
   async run(interaction) {
-    await interaction.deferReply();
+    const settings = getUserSettings(interaction.user.id);
+    await interaction.deferReply(settings.privateMode ? { flags: MessageFlags.Ephemeral } : {});
 
     try {
       let { username, expiresAt, items } = await getAccessoryStore(interaction.user.id);
@@ -39,7 +41,7 @@ module.exports = class extends Command {
         const embed = new EmbedBuilder()
           .setColor("Red")
           .setAuthor({
-            name: `Accessory Store information for: ${username}`,
+            name: `Accessory Store information for: ${formatRiotTag(interaction.user.id, username)}`,
             iconURL: interaction.user.displayAvatarURL(),
           })
           .setTitle(`${item.name}`)

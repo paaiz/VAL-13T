@@ -1,8 +1,10 @@
 const Interaction = require("../../../structures/Interaction");
+const { MessageFlags } = require("discord.js");
 const { getUser } = require("../../../structures/valorant/Valorant");
 const { getNightmarket } = require("../../../structures/valorant/util/Shop");
 const { genetareNightMarketImage } = require("../../../structures/valorant/util/NightmarketDesign");
 const { promptAccountSwitch } = require("../../../structures/valorant/util/AccountSwitcher");
+const { getUserSettings, formatRiotTag } = require("../../../structures/database/Database");
 const NightmarketCommand = require("../../../commands/valorant/Nightmarket");
 
 module.exports = class extends Interaction {
@@ -19,7 +21,7 @@ module.exports = class extends Interaction {
         const nextUser = getUser(interaction.user.id);
 
         const nextEmbed = NightmarketCommand.buildNightmarketEmbed(
-          nextUser.username,
+          formatRiotTag(interaction.user.id, nextUser.username),
           interaction.user.displayAvatarURL(),
           nextStore.convertedNightmarketDuration,
           interaction.user.tag,
@@ -40,10 +42,12 @@ module.exports = class extends Interaction {
           .catch(() => null);
 
         if (!edited) {
+          const settings = getUserSettings(interaction.user.id);
           await switchInter.followUp({
             embeds: [nextEmbed],
             files: [nextImage],
             components: nextComponents,
+            ...(settings.privateMode ? { flags: MessageFlags.Ephemeral } : {}),
           });
         }
       },

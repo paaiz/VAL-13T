@@ -10,11 +10,12 @@ const {
 
 const { getBalances, buildReloginComponents } = require("../../structures/valorant/util/Shop");
 const { getUserAccounts } = require("../../structures/valorant/Valorant");
+const { formatRiotTag } = require("../../structures/database/Database");
 
-const buildBalancesEmbed = (userBalance, avatarUrl) =>
+const buildBalancesEmbed = (userBalance, avatarUrl, userId = null) =>
   new EmbedBuilder()
     .setAuthor({
-      name: `Balances information for: ${userBalance.username}`,
+      name: `Balances information for: ${userId ? formatRiotTag(userId, userBalance.username) : userBalance.username}`,
       iconURL: avatarUrl,
     })
     .setColor("Red")
@@ -80,7 +81,9 @@ class BalancesCommand extends Command {
       const accounts = getUserAccounts(interaction.user.id);
 
       await interaction.reply({
-        embeds: [buildBalancesEmbed(userBalance, interaction.user.displayAvatarURL())],
+        embeds: [
+          buildBalancesEmbed(userBalance, interaction.user.displayAvatarURL(), interaction.user.id),
+        ],
         components: buildBalancesComponents(accounts.length, interaction.user.id),
         ...(isHidden ? { flags: MessageFlags.Ephemeral } : {}),
       });

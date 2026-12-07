@@ -15,7 +15,7 @@ const BOT_TIPS = [
     command: "wishlist",
     title: "💡 Tip: Never Miss Your Dream Skin!",
     description:
-      "Hunting for a specific weapon skin? Add up to **10 skins** with **/wishlist** and **VAL-13T** will automatically DM you at **07:00 AM** the day it appears in your store!",
+      "Hunting for a specific weapon skin? Add up to **25 skins** with **/wishlist** and **VAL-13T** will automatically DM you at **07:00 AM** the day it appears in your store!",
   },
   {
     type: "Tip",
@@ -65,6 +65,20 @@ const BOT_TIPS = [
     title: "💡 Tip: Convert VP to Real Money",
     description:
       "Wondering how much **2,175 VP** costs in **USD**, **IDR**, or other currencies? Use **/vp-calculator** to check the exact value and the cheapest top-up package combination!",
+  },
+  {
+    type: "Tip",
+    command: "settings",
+    title: "⚙️ Tip: Customize Your Profile Settings",
+    description:
+      "Want to set your default **/vp-calculator** currency, hide your Riot ID as `[HIDDEN]`, or make your store replies private? Run **/settings** anytime!",
+  },
+  {
+    type: "Tip",
+    command: "store-chance",
+    title: "📊 Tip: Check Store Appearance Chances",
+    description:
+      "Curious which skins appear most often in the Daily Store? Run **/store-chance** to view real observed appearance rates and search any weapon skin!",
   },
   {
     type: "Fun Fact",

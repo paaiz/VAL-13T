@@ -10,6 +10,7 @@ const {
   MessageFlags,
 } = require("discord.js");
 const CURRENCIES = require("../../assets/json/currencies.json");
+const { getUserSettings } = require("../../structures/database/Database");
 
 const VP_EMOJI = "<:vp_png:974611751146496020>";
 const VALORANT_EMOJI = "<:valorant_logo:965476928930852864>";
@@ -153,7 +154,8 @@ const buildVpCalculatorContainer = (amount, currencyCode = "USD", ownerId = "") 
         [
           "**Recommended In-Game Top-Up**",
           `- Package: ${packSummary}`,
-          `- Total Price: **${formatMoney(combo.totalCost, currency)}** *(gives ${VP_EMOJI} **${combo.totalVp.toLocaleString("en-US")} VP**, +${combo.leftoverVp.toLocaleString("en-US")} VP leftover)*`,
+          `- Total Price: **${formatMoney(combo.totalCost, currency)}**`,
+          `-# Gives ${VP_EMOJI} ${combo.totalVp.toLocaleString("en-US")} VP (+${combo.leftoverVp.toLocaleString("en-US")} VP leftover)`,
         ].join("\n"),
       ),
     )
@@ -177,7 +179,8 @@ class VpCalculatorCommand extends Command {
   constructor(...args) {
     super(...args, {
       name: "vp-calculator",
-      description: "Convert Valorant Points (VP) to real-world currencies and find the cheapest top-up packs!",
+      description:
+        "Convert Valorant Points (VP) to real-world currencies and find the cheapest top-up packs!",
       category: "Valorant",
       categoryEmoji: VALORANT_EMOJI,
       guildOnly: false,
@@ -209,7 +212,8 @@ class VpCalculatorCommand extends Command {
 
   async run(interaction) {
     const amount = interaction.options.getInteger("amount");
-    const currencyCode = (interaction.options.getString("currency") || "USD").toUpperCase();
+    const savedCurrency = getUserSettings(interaction.user.id).defaultCurrency || "USD";
+    const currencyCode = (interaction.options.getString("currency") || savedCurrency).toUpperCase();
 
     const container = buildVpCalculatorContainer(amount, currencyCode, interaction.user.id);
 

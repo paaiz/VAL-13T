@@ -86,6 +86,26 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_store_scans_scanned_at ON store_scans(scanned_at);
   CREATE INDEX IF NOT EXISTS idx_store_app_scanned_at ON store_appearances(scanned_at);
   CREATE INDEX IF NOT EXISTS idx_store_app_skin_uuid ON store_appearances(skin_uuid);
+
+  CREATE TABLE IF NOT EXISTS user_settings (
+    user_id TEXT PRIMARY KEY,
+    default_currency TEXT DEFAULT 'USD',
+    private_mode INTEGER DEFAULT 0,
+    hide_riot_id INTEGER DEFAULT 0,
+    updated_at INTEGER
+  );
+
+  CREATE TABLE IF NOT EXISTS component_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    component_id TEXT NOT NULL,
+    component_type TEXT NOT NULL,
+    user_id TEXT,
+    guild_id TEXT,
+    created_at INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_comp_logs_created_at ON component_logs(created_at);
+  CREATE INDEX IF NOT EXISTS idx_comp_logs_component_id ON component_logs(component_id);
 `);
 
 try {

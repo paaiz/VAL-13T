@@ -122,12 +122,14 @@ class NightmarketCommand extends Command {
 
           case "user-agree":
             handled = true;
-            await inter.deferReply();
+            const { getUserSettings, formatRiotTag } = require("../../structures/database/Database");
+            const settings = getUserSettings(interaction.user.id);
+            await inter.deferReply(settings.privateMode ? { flags: MessageFlags.Ephemeral } : {});
             await inter
               .followUp({
                 embeds: [
                   buildNightmarketEmbed(
-                    user.username,
+                    formatRiotTag(interaction.user.id, user.username),
                     interaction.user.displayAvatarURL(),
                     nightmarketStore.convertedNightmarketDuration,
                     interaction.user.tag,

@@ -28,7 +28,7 @@ module.exports = class extends Command {
     await interaction.deferReply();
 
     try {
-      const { username, bundles } = await getFeaturedBundles(
+      const { bundles } = await getFeaturedBundles(
         interaction.user.id,
         interaction.user.username,
       );
@@ -50,7 +50,7 @@ module.exports = class extends Command {
         const embed = new EmbedBuilder()
           .setColor("Red")
           .setAuthor({
-            name: `Featured Bundle information for: ${username}`,
+            name: "Featured Bundle Information",
             iconURL: interaction.user.displayAvatarURL(),
           })
           .setTitle(bundle.name)

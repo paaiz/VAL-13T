@@ -17,6 +17,7 @@ module.exports = class extends Interaction {
         const nextEmbed = BalancesCommand.buildBalancesEmbed(
           nextBalance,
           interaction.user.displayAvatarURL(),
+          interaction.user.id,
         );
         const nextComponents = BalancesCommand.buildBalancesComponents(
           accounts.length,

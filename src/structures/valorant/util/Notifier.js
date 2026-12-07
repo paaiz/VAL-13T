@@ -267,7 +267,7 @@ const checkAccountStoreAndNotify = async (client, account, { forceDm = false } =
 
     embed
       .setAuthor({
-        name: `Wishlist Alert for: ${account.username} (${account.region.toUpperCase()})`,
+        name: `Wishlist Alert for: ${require("../../database/Database").formatRiotTag(account.userId, account.username)} (${account.region.toUpperCase()})`,
         iconURL: discordUser.displayAvatarURL(),
       })
       // .setTitle(
@@ -283,7 +283,7 @@ const checkAccountStoreAndNotify = async (client, account, { forceDm = false } =
   } else {
     embed
       .setAuthor({
-        name: `Daily Store for: ${account.username} (${account.region.toUpperCase()})`,
+        name: `Daily Store for: ${require("../../database/Database").formatRiotTag(account.userId, account.username)} (${account.region.toUpperCase()})`,
         iconURL: discordUser.displayAvatarURL(),
       })
       .setDescription(

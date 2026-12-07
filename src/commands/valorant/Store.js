@@ -5,6 +5,7 @@ const {
   StringSelectMenuBuilder,
   ButtonBuilder,
   ButtonStyle,
+  MessageFlags,
 } = require("discord.js");
 
 const { getDailyStore, buildReloginComponents } = require("../../structures/valorant/util/Shop");
@@ -76,7 +77,9 @@ class StoreCommand extends Command {
   }
 
   async run(interaction) {
-    await interaction.deferReply();
+    const { getUserSettings, formatRiotTag } = require("../../structures/database/Database");
+    const settings = getUserSettings(interaction.user.id);
+    await interaction.deferReply(settings.privateMode ? { flags: MessageFlags.Ephemeral } : {});
 
     const embed = new EmbedBuilder().setColor("Red");
 
@@ -87,7 +90,7 @@ class StoreCommand extends Command {
       const accounts = getUserAccounts(interaction.user.id);
 
       const storeEmbed = buildStoreEmbed(
-        user.username,
+        formatRiotTag(interaction.user.id, user.username),
         interaction.user.displayAvatarURL(),
         dailyStore.convertedStoreDuration,
       );
