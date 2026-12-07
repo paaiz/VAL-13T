@@ -76,13 +76,10 @@ module.exports = class extends Command {
         );
 
       accList.forEach((acc, idx) => {
-        const { formatRiotTag } = require("../../structures/database/Database");
         const section = new SectionBuilder()
           .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-              [
-                `**${idx + 1}. ${formatRiotTag(interaction.user.id, acc.username)} (${acc.region.toUpperCase()})**`,
-              ].join("\n"),
+              [`**${idx + 1}. ${acc.username} (${acc.region.toUpperCase()})**`].join("\n"),
             ),
           )
           .setButtonAccessory(
@@ -114,7 +111,7 @@ module.exports = class extends Command {
         )
         .addTextDisplayComponents(
           new TextDisplayBuilder().setContent(
-            `-# VAL-13T • Currently active: ${require("../../structures/database/Database").formatRiotTag(interaction.user.id, accounts.find((acc) => acc.isActive)?.username)}`,
+            `-# VAL-13T • Currently active: ${accList.find((acc) => acc.isActive)?.username || accounts.find((acc) => acc.isActive)?.username}`,
           ),
         );
 

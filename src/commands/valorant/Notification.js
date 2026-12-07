@@ -72,10 +72,7 @@ module.exports = class extends Command {
       const accounts = getUserAccounts(interaction.user.id);
       const wishlist = getWishlist(interaction.user.id, latestUser.puuid);
 
-      const displayTag = require("../../structures/database/Database").formatRiotTag(
-        interaction.user.id,
-        latestUser.username,
-      );
+      const displayTag = latestUser.username;
 
       const actionButtons = [
         new ButtonBuilder()
@@ -202,7 +199,7 @@ module.exports = class extends Command {
               new TextDisplayBuilder().setContent(
                 [
                   "### Notification Test: SUCCESS",
-                  `📬 Sent a test Daily Store & Wishlist notification to your DMs for **${require("../../structures/database/Database").formatRiotTag(interaction.user.id, currentAcc.username)}**!`,
+                  `📬 Sent a test Daily Store & Wishlist notification to your DMs for **${currentAcc.username}**!`,
                 ].join("\n"),
               ),
             )

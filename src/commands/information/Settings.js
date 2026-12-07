@@ -16,7 +16,6 @@ const {
   getUserSettings,
   getUserAccounts,
   getWishlist,
-  formatRiotTag,
 } = require("../../structures/database/Database");
 const CURRENCIES = require("../../assets/json/currencies.json");
 
@@ -31,7 +30,7 @@ const buildSettingsPayload = (user) => {
   const currency = CURRENCIES[settings.defaultCurrency] || CURRENCIES.USD;
 
   const accountDisplay = activeAcc
-    ? `**${formatRiotTag(userId, activeAcc.username)}** (\`${activeAcc.region.toUpperCase()}\`)`
+    ? `**${activeAcc.username}** (\`${activeAcc.region.toUpperCase()}\`)`
     : "Not logged in (`/login`)";
 
   const dailyDmEnabled = Boolean(activeAcc?.dailyDm);
@@ -60,7 +59,7 @@ const buildSettingsPayload = (user) => {
           "-# Only you see replies from personal commands.",
           "",
           `**Hide Riot ID:** ${settings.hideRiotId ? "ON" : "OFF"}`,
-          "-# Replaces your Riot tag with [HIDDEN] across commands.",
+          "-# Replaces your Riot tag with [HIDDEN] on store, nightmarket, balances, and accessories.",
           "",
           `**Daily Store Automation:** ${activeAcc ? (dailyDmEnabled ? "ON" : "OFF") : "Unavailable"}`,
           "-# Sends your daily store to your DMs automatically.",

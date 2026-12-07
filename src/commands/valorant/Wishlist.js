@@ -163,7 +163,7 @@ module.exports = class extends Command {
             new TextDisplayBuilder().setContent(
               [
                 "### Wishlist: LIMIT REACHED",
-                `You have reached the maximum of **${MAX_WISHLIST_PER_ACCOUNT} wishlisted skins** for **${require("../../structures/database/Database").formatRiotTag(interaction.user.id, user.username)}**! Remove a skin first with \`/wishlist\`.`,
+                `You have reached the maximum of **${MAX_WISHLIST_PER_ACCOUNT} wishlisted skins** for **${user.username}**! Remove a skin first with \`/wishlist\`.`,
               ].join("\n"),
             ),
           );
@@ -180,7 +180,7 @@ module.exports = class extends Command {
       const addedText = new TextDisplayBuilder().setContent(
         [
           `### ${alreadyExists ? "Wishlist: ALREADY ADDED" : "Wishlist: SKIN ADDED"}`,
-          `**${skin.name}** is now on the wishlist for **${require("../../structures/database/Database").formatRiotTag(interaction.user.id, user.username)}** (\`${user.region.toUpperCase()}\`)!`,
+          `**${skin.name}** is now on the wishlist for **${user.username}** (\`${user.region.toUpperCase()}\`)!`,
           "",
           "I will automatically check your store every day at **07:00 AM** and send you a DM as soon as it appears.",
         ].join("\n"),
@@ -222,7 +222,7 @@ module.exports = class extends Command {
         .addTextDisplayComponents(
           new TextDisplayBuilder().setContent(
             [
-              `### Skin Wishlist: ${require("../../structures/database/Database").formatRiotTag(interaction.user.id, latestUser.username)} (${latestUser.region.toUpperCase()})`,
+              `### Skin Wishlist: ${latestUser.username} (${latestUser.region.toUpperCase()})`,
               `**Wishlisted Skins (${list.length}/${MAX_WISHLIST_PER_ACCOUNT}):**`,
             ].join("\n"),
           ),
