@@ -1,7 +1,11 @@
 const Event = require("../../structures/Event");
 const { ApplicationCommandOptionType, MessageFlags } = require("discord.js");
 const { maybeSendRandomTip } = require("../../structures/valorant/util/BotTips");
-const { isUserBlacklisted, logCommandUsage } = require("../../structures/database/Database");
+const {
+  isUserBlacklisted,
+  logCommandUsage,
+  logComponentUsage,
+} = require("../../structures/database/Database");
 const { links } = require("../../assets/json/config.json");
 
 module.exports = class extends Event {
@@ -161,6 +165,12 @@ module.exports = class extends Event {
           handlersById.get(interaction.customId) || handlersById.get(baseCustomId);
 
         if (component) {
+          logComponentUsage(
+            interaction.customId,
+            folderName,
+            interaction.user?.id,
+            interaction.guildId,
+          );
           try {
             await component.run(interaction);
           } catch (err) {

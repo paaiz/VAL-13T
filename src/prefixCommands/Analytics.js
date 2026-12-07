@@ -14,6 +14,7 @@ const {
 const {
   getCommandStats,
   getDailyCommandTrend,
+  getComponentStats,
   getSystemSetting,
   setSystemSetting,
 } = require("../structures/database/Database");
@@ -265,30 +266,47 @@ class AnalyticsCommand extends Command {
         ),
       );
 
-    // --- CARD 2: Command Usage + All Commands Bar Chart ---
+    // --- CARD 2: Command Usage + Detailed UI Interactions + All Commands Bar Chart ---
+    const compStats = getComponentStats(activeTf, 10);
+    const totalAllActions = totalCmds + compStats.totalInteractions;
+    const uiSharePct =
+      totalAllActions > 0 ? ((compStats.totalInteractions / totalAllActions) * 100).toFixed(1) : "0.0";
+    const { byType, settingsAdoption } = compStats;
+
+    const card2SummaryLines = [
+      "**Activity Overview**",
+      `- **Slash Commands:** \`${totalCmds.toLocaleString()}\` (\`${uniqueUsers.toLocaleString()}\` users · \`${uniqueGuilds.toLocaleString()}\` servers)`,
+      `- **Interactive UI:** \`${compStats.totalInteractions.toLocaleString()}\` (\`${compStats.uniqueUsers.toLocaleString()}\` users · \`${uiSharePct}%\` of total actions)`,
+      `- **UI Breakdown:** \`${byType.buttons.toLocaleString()}\` buttons · \`${byType.selectMenus.toLocaleString()}\` select menus · \`${byType.modals.toLocaleString()}\` modals`,
+      `- **Profile Settings:** \`${settingsAdoption.privateMode}\` Private Mode · \`${settingsAdoption.hideRiotId}\` Hide Riot ID · \`${settingsAdoption.customCurrency}\` Custom Currency`,
+    ];
+
+    if (compStats.topComponents.length > 0) {
+      card2SummaryLines.push("", "**Top Interactive Actions (Detail)**");
+      for (const item of compStats.topComponents) {
+        card2SummaryLines.push(
+          `- **${item.label}:** \`${item.count.toLocaleString()}\` (\`${item.sharePct}%\` · \`${item.uniqueUsers}\` users)`,
+        );
+      }
+    } else {
+      card2SummaryLines.push("", "-# No button or menu interactions recorded for this timeframe yet.");
+    }
+
     const commandsChart = generateCommandBarChart(allCommands, totalCmds, tfMeta.label);
     const card2 = new ContainerBuilder()
       .setAccentColor(0xff4655)
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
           [
-            `### ⚡ Command Usage (${tfMeta.label})`,
-            `Slash command activity and top-used commands recorded during this period.`,
+            `### ⚡ Command & UI Usage (${tfMeta.label})`,
+            `Slash command activity and button/menu interactions recorded during this period.`,
           ].join("\n"),
         ),
       )
       .addSeparatorComponents(
         new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
       )
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(
-          [
-            `- **Total Executions:** \`${totalCmds.toLocaleString()}\``,
-            `- **Active Users:** \`${uniqueUsers.toLocaleString()}\``,
-            `- **Active Servers:** \`${uniqueGuilds.toLocaleString()}\``,
-          ].join("\n"),
-        ),
-      )
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(card2SummaryLines.join("\n")))
       .addMediaGalleryComponents(
         new MediaGalleryBuilder().addItems(
           new MediaGalleryItemBuilder().setURL("attachment://analytics-chart.png"),
