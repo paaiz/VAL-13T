@@ -72,80 +72,70 @@ module.exports = class extends Command {
       const accounts = getUserAccounts(interaction.user.id);
       const wishlist = getWishlist(interaction.user.id, latestUser.puuid);
 
+      const displayTag = require("../../structures/database/Database").formatRiotTag(
+        interaction.user.id,
+        latestUser.username,
+      );
+
+      const actionButtons = [
+        new ButtonBuilder()
+          .setCustomId("notif-toggle-dailydm")
+          .setStyle(latestUser.dailyDm ? ButtonStyle.Success : ButtonStyle.Secondary)
+          .setLabel(`Daily Store: ${latestUser.dailyDm ? "ON" : "OFF"}`)
+          .setDisabled(disabled),
+        new ButtonBuilder()
+          .setCustomId("notif-test-dm")
+          .setStyle(ButtonStyle.Primary)
+          .setLabel("Send Test DM")
+          .setDisabled(disabled),
+      ];
+
+      if (accounts.length > 1) {
+        actionButtons.push(
+          new ButtonBuilder()
+            .setCustomId("notif-switch-btn")
+            .setLabel("Switch Account")
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(disabled),
+        );
+      }
+
       const container = new ContainerBuilder()
         .setAccentColor(0xff4655)
         .addTextDisplayComponents(
           new TextDisplayBuilder().setContent(
-            `### Notification Settings: ${latestUser.username} (${latestUser.region.toUpperCase()})`,
+            [
+              `### Notification Settings · ${interaction.user.username}`,
+              `Active Account: **${displayTag}** (\`${latestUser.region.toUpperCase()}\`)`,
+            ].join("\n"),
           ),
         )
         .addSeparatorComponents(
           new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
         )
-        .addSectionComponents(
-          new SectionBuilder()
-            .addTextDisplayComponents(
-              new TextDisplayBuilder().setContent(
-                [
-                  "**📬 Daily Store Auto-DM (07:00 AM)**",
-                  latestUser.dailyDm
-                    ? "**Enabled**. Sends your full Daily Store image every day at reset."
-                    : "**Disabled**. Click the button to enable.",
-                ].join("\n"),
-              ),
-            )
-            .setButtonAccessory(
-              new ButtonBuilder()
-                .setCustomId("notif-toggle-dailydm")
-                .setStyle(latestUser.dailyDm ? ButtonStyle.Secondary : ButtonStyle.Success)
-                .setLabel(latestUser.dailyDm ? "Disable" : "Enable")
-                .setDisabled(disabled),
-            ),
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(
+            [
+              `**Daily Store Automation:** ${latestUser.dailyDm ? "ON" : "OFF"}`,
+              latestUser.dailyDm
+                ? "-# Sends your full Daily Store image to your DMs every day at reset."
+                : "-# Enable to receive your full Daily Store image automatically.",
+              "",
+              `**Skin Wishlist Alerts:** ${
+                wishlist.length > 0
+                  ? `Active (${wishlist.length} skin${wishlist.length > 1 ? "s" : ""} tracked)`
+                  : "No skins wishlisted"
+              }`,
+              wishlist.length > 0
+                ? "-# Manage your tracked skins anytime with /wishlist."
+                : "-# Add skins with /wishlist to get notified when they appear.",
+            ].join("\n"),
+          ),
         )
         .addSeparatorComponents(
-          new SeparatorBuilder().setDivider(false).setSpacing(SeparatorSpacingSize.Small),
+          new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
         )
-        .addSectionComponents(
-          new SectionBuilder()
-            .addTextDisplayComponents(
-              new TextDisplayBuilder().setContent(
-                [
-                  "**🎯 Skin Wishlist Alerts**",
-                  wishlist.length > 0
-                    ? `**Active**. Tracking **${wishlist.length}** skin${
-                        wishlist.length > 1 ? "s" : ""
-                      } (manage with \`/wishlist\`).`
-                    : "**No skins wishlisted**. Add skins with `/wishlist` to get notified when they appear.",
-                ].join("\n"),
-              ),
-            )
-            .setButtonAccessory(
-              new ButtonBuilder()
-                .setCustomId("notif-test-dm")
-                .setStyle(ButtonStyle.Primary)
-                .setLabel("Send Test DM")
-                .setEmoji("📨")
-                .setDisabled(disabled),
-            ),
-        );
-
-      if (accounts.length > 1) {
-        container
-          .addSeparatorComponents(
-            new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
-          )
-          .addActionRowComponents(
-            new ActionRowBuilder().addComponents(
-              new ButtonBuilder()
-                .setCustomId("notif-switch-btn")
-                .setLabel("Switch Account")
-                .setStyle(ButtonStyle.Success)
-                .setDisabled(disabled),
-            ),
-          );
-      }
-
-      container
+        .addActionRowComponents(new ActionRowBuilder().addComponents(...actionButtons))
         .addSeparatorComponents(
           new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
         )
@@ -169,6 +159,12 @@ module.exports = class extends Command {
 
     collector.on("collect", async (inter) => {
       collector.resetTimer({ time: 60000, idle: 60000 });
+      require("../../structures/database/Database").logComponentUsage(
+        inter.customId,
+        "isButton",
+        inter.user?.id,
+        inter.guildId,
+      );
 
       if (inter.customId === "notif-switch-btn") {
         return promptAccountSwitch(
@@ -206,7 +202,7 @@ module.exports = class extends Command {
               new TextDisplayBuilder().setContent(
                 [
                   "### Notification Test: SUCCESS",
-                  `📬 Sent a test Daily Store & Wishlist notification to your DMs for **${currentAcc.username}**!`,
+                  `📬 Sent a test Daily Store & Wishlist notification to your DMs for **${require("../../structures/database/Database").formatRiotTag(interaction.user.id, currentAcc.username)}**!`,
                 ].join("\n"),
               ),
             )

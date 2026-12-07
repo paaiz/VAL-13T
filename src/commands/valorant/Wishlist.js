@@ -10,6 +10,9 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
   ComponentType,
   MessageFlags,
 } = require("discord.js");
@@ -160,7 +163,7 @@ module.exports = class extends Command {
             new TextDisplayBuilder().setContent(
               [
                 "### Wishlist: LIMIT REACHED",
-                `You have reached the maximum of **${MAX_WISHLIST_PER_ACCOUNT} wishlisted skins** for **${user.username}**! Remove a skin first with \`/wishlist\`.`,
+                `You have reached the maximum of **${MAX_WISHLIST_PER_ACCOUNT} wishlisted skins** for **${require("../../structures/database/Database").formatRiotTag(interaction.user.id, user.username)}**! Remove a skin first with \`/wishlist\`.`,
               ].join("\n"),
             ),
           );
@@ -177,7 +180,7 @@ module.exports = class extends Command {
       const addedText = new TextDisplayBuilder().setContent(
         [
           `### ${alreadyExists ? "Wishlist: ALREADY ADDED" : "Wishlist: SKIN ADDED"}`,
-          `**${skin.name}** is now on the wishlist for **${user.username}** (\`${user.region.toUpperCase()}\`)!`,
+          `**${skin.name}** is now on the wishlist for **${require("../../structures/database/Database").formatRiotTag(interaction.user.id, user.username)}** (\`${user.region.toUpperCase()}\`)!`,
           "",
           "I will automatically check your store every day at **07:00 AM** and send you a DM as soon as it appears.",
         ].join("\n"),
@@ -219,7 +222,7 @@ module.exports = class extends Command {
         .addTextDisplayComponents(
           new TextDisplayBuilder().setContent(
             [
-              `### Skin Wishlist: ${latestUser.username} (${latestUser.region.toUpperCase()})`,
+              `### Skin Wishlist: ${require("../../structures/database/Database").formatRiotTag(interaction.user.id, latestUser.username)} (${latestUser.region.toUpperCase()})`,
               `**Wishlisted Skins (${list.length}/${MAX_WISHLIST_PER_ACCOUNT}):**`,
             ].join("\n"),
           ),
@@ -253,27 +256,35 @@ module.exports = class extends Command {
       } else {
         container.addTextDisplayComponents(
           new TextDisplayBuilder().setContent(
-            "*Your wishlist is currently empty! Use `/wishlist` to track your favorite skins.*",
+            "-# Your wishlist is currently empty. Click Add Skin below to track your favorite skins.",
           ),
         );
       }
 
       const accounts = getUserAccounts(interaction.user.id);
+      const footerButtons = [
+        new ButtonBuilder()
+          .setCustomId("wishlist-add-btn")
+          .setLabel("Add Skin")
+          .setStyle(ButtonStyle.Primary)
+          .setDisabled(disabled || list.length >= MAX_WISHLIST_PER_ACCOUNT),
+      ];
+
       if (accounts.length > 1) {
-        container
-          .addSeparatorComponents(
-            new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
-          )
-          .addActionRowComponents(
-            new ActionRowBuilder().addComponents(
-              new ButtonBuilder()
-                .setCustomId("wishlist-switch-btn")
-                .setLabel("Switch Account")
-                .setStyle(ButtonStyle.Success)
-                .setDisabled(disabled),
-            ),
-          );
+        footerButtons.push(
+          new ButtonBuilder()
+            .setCustomId("wishlist-switch-btn")
+            .setLabel("Switch Account")
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(disabled),
+        );
       }
+
+      container
+        .addSeparatorComponents(
+          new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+        )
+        .addActionRowComponents(new ActionRowBuilder().addComponents(...footerButtons));
 
       return {
         components: [container],
@@ -293,6 +304,112 @@ module.exports = class extends Command {
 
     collector.on("collect", async (inter) => {
       collector.resetTimer({ time: 60000, idle: 60000 });
+      require("../../structures/database/Database").logComponentUsage(
+        inter.customId,
+        "isButton",
+        inter.user?.id,
+        inter.guildId,
+      );
+
+      if (inter.customId === "wishlist-add-btn") {
+        const modalId = `wishlist-add-modal:${inter.id}`;
+        const modal = new ModalBuilder()
+          .setCustomId(modalId)
+          .setTitle("Add Skin(s) to Wishlist")
+          .addComponents(
+            new ActionRowBuilder().addComponents(
+              new TextInputBuilder()
+                .setCustomId("skin_name")
+                .setLabel("Weapon Skin Name(s)")
+                .setPlaceholder("Kuronami Vandal, Prime Vandal, Reaver Karambit")
+                .setStyle(TextInputStyle.Paragraph)
+                .setRequired(true)
+                .setMaxLength(400),
+            ),
+          );
+
+        await inter.showModal(modal);
+
+        const modalInter = await inter
+          .awaitModalSubmit({
+            filter: (m) => m.customId === modalId && m.user.id === interaction.user.id,
+            time: 60000,
+          })
+          .catch(() => null);
+
+        if (!modalInter) return;
+
+        const rawInput = modalInter.fields.getTextInputValue("skin_name");
+        const queries = rawInput
+          .split(/[,\n]+/)
+          .map((q) => q.trim())
+          .filter(Boolean);
+
+        if (!queries.length) {
+          return modalInter.reply({
+            content: "Please enter at least one weapon skin name.",
+            flags: MessageFlags.Ephemeral,
+          });
+        }
+
+        const currentAcc = getUser(interaction.user.id) || user;
+        const currentList = getWishlist(interaction.user.id, currentAcc.puuid);
+        const existingUuids = new Set(currentList.map((item) => item.uuid));
+
+        if (!getSkinIndex().length) {
+          await loadWeaponSkins();
+        }
+
+        const added = [];
+        const skipped = [];
+
+        for (const query of queries) {
+          if (existingUuids.size >= MAX_WISHLIST_PER_ACCOUNT) {
+            skipped.push(`**${query}** (wishlist limit ${MAX_WISHLIST_PER_ACCOUNT} reached)`);
+            continue;
+          }
+
+          const results = searchSkins(query, 1);
+          const skin = results[0];
+          if (!skin) {
+            skipped.push(`**${query}** (not found)`);
+            continue;
+          }
+
+          if (skin.source && skin.source !== "store") {
+            skipped.push(`**${skin.name}** (${skin.source.toUpperCase()} exclusive)`);
+            continue;
+          }
+
+          if (existingUuids.has(skin.uuid)) {
+            skipped.push(`**${skin.name}** (already wishlisted)`);
+            continue;
+          }
+
+          addWishlistItem(interaction.user.id, currentAcc.puuid, skin.uuid, skin.name);
+          existingUuids.add(skin.uuid);
+          added.push(skin.name);
+        }
+
+        if (added.length === 0) {
+          return modalInter.reply({
+            content: `No skins were added:\n- ${skipped.join("\n- ")}`,
+            flags: MessageFlags.Ephemeral,
+          });
+        }
+
+        await modalInter.update(buildListPayload(false));
+
+        if (skipped.length > 0) {
+          await modalInter
+            .followUp({
+              content: `Added **${added.length}** skin${added.length > 1 ? "s" : ""}, skipped:\n- ${skipped.join("\n- ")}`,
+              flags: MessageFlags.Ephemeral,
+            })
+            .catch(() => null);
+        }
+        return;
+      }
 
       if (inter.customId === "wishlist-switch-btn") {
         return promptAccountSwitch(

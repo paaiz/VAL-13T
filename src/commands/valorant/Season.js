@@ -118,9 +118,9 @@ module.exports = class extends Command {
           new TextDisplayBuilder().setContent(
             [
               "**Season Schedule**",
-              `• **Act Start:** <t:${startUnix}:F>`,
-              `• **Act Ends / Reset:** <t:${endUnix}:F> (<t:${endUnix}:R>)`,
-              `• **Progress:** \`${progressBar}\` **${percent}%** (\`${daysLeft} day${
+              `- **Act Start:** <t:${startUnix}:F>`,
+              `- **Act Ends / Reset:** <t:${endUnix}:F> (<t:${endUnix}:R>)`,
+              `- **Progress:** \`${progressBar}\` **${percent}%** (\`${daysLeft} day${
                 daysLeft === 1 ? "" : "s"
               } remaining\`)`,
             ].join("\n"),
