@@ -118,6 +118,14 @@ const buildLeaveLogEmbed = (meta, statusType, feedbackData = null) => {
         value: `${meta.stayDurationText}`,
         inline: true,
       },
+      ...(meta.activityBeforeLeave
+        ? [
+            {
+              name: "Activity Before Leave",
+              value: meta.activityBeforeLeave,
+            },
+          ]
+        : []),
     );
 
   if (statusType === "waiting") {
@@ -128,7 +136,7 @@ const buildLeaveLogEmbed = (meta, statusType, feedbackData = null) => {
   } else if (statusType === "dm_closed") {
     embed.setColor("Red").addFields({
       name: "Feedback Status",
-      value: "Could not send DM (DMs disabled or bot blocked)",
+      value: "Could not send DM (no mutual server or DMs disabled)",
     });
   } else if (statusType === "declined") {
     embed.setColor("Red").addFields({

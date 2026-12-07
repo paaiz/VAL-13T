@@ -77,6 +77,25 @@ module.exports = class extends Event {
         }
         if (!targetUserId) return;
 
+        let activityBeforeLeave = "No commands run";
+        try {
+          const cmdRows = db
+            .prepare(
+              `SELECT command_name, COUNT(*) AS cnt
+               FROM command_logs
+               WHERE guild_id = ? AND created_at >= ?
+               GROUP BY command_name
+               ORDER BY cnt DESC
+               LIMIT 6`,
+            )
+            .all(String(guild.id), joinedAt || 0);
+          if (cmdRows.length > 0) {
+            activityBeforeLeave = cmdRows
+              .map((r) => `\`${r.command_name}\` (${r.cnt}x)`)
+              .join(", ");
+          }
+        } catch (_) {}
+
         const targetUser = await this.client.users.fetch(targetUserId).catch(() => null);
         const meta = {
           botUsername: this.client.user.username,
@@ -88,6 +107,7 @@ module.exports = class extends Event {
           targetUserTag:
             targetUser?.tag || joinMeta?.inviterUserTag || joinMeta?.ownerUserTag || targetUserId,
           stayDurationText: formatStayDuration(stayDurationMs),
+          activityBeforeLeave,
         };
 
         let dmSent = false;
