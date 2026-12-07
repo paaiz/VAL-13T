@@ -226,12 +226,14 @@ const refreshWithRefreshToken = async (refreshToken) => {
   } catch (err) {
     const status = err.response?.status;
     const errorCode = err.response?.data?.error;
+    const errorDescription = err.response?.data?.error_description || null;
     const invalidToken =
       (status === 400 || status === 401) && ["invalid_grant", "bad_claims"].includes(errorCode);
     return {
       success: false,
       invalidToken,
       errorCode,
+      errorDescription: invalidToken ? errorDescription : null,
       statusCode: status,
     };
   }
@@ -558,6 +560,34 @@ const checkAccountStatus = (account) => {
   }
 };
 
+const describeAuthContext = (user, userId) => {
+  let cluster = "unknown";
+  let platform = "unknown";
+  let amr = "unknown";
+  let acr = "unknown";
+
+  try {
+    const authHeader = user?.headers?.Authorization || "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const parts = token.split(".");
+    if (parts.length === 3) {
+      const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+      if (payload?.pp?.c) cluster = String(payload.pp.c);
+      if (payload?.plt?.id) platform = String(payload.plt.id);
+      if (Array.isArray(payload?.amr) && payload.amr.length) amr = payload.amr.join("+");
+      if (payload?.acr) acr = String(payload.acr);
+    }
+  } catch (_) {}
+
+  const region = user?.region || "unknown";
+  const accountsCount = getUserAccounts(userId)?.length || 1;
+  const age = user?.updatedAt
+    ? `${Math.max(0, Math.floor((Date.now() - user.updatedAt) / 3600000))}h`
+    : "unknown";
+
+  return `last_update=${age} region=${region} cluster=${cluster} platform=${platform} amr=${amr} acr=${acr} accounts=${accountsCount}`;
+};
+
 // In-flight refresh deduplication map (prevents concurrent commands from racing refresh_token rotation)
 const activeRefreshes = new Map();
 
@@ -628,8 +658,14 @@ const reauthorizeUser = async (id, { force = false, puuid = null } = {}) => {
         }
       }
 
-      // If Riot explicitly says the refresh token is invalid/revoked, clear it
+      // If Riot explicitly says the refresh token is invalid/revoked, log safe diagnostics before clearing it
       if (refreshRes.invalidToken) {
+        const desc = refreshRes.errorDescription
+          ? `; error_description=${JSON.stringify(refreshRes.errorDescription)}`
+          : "";
+        console.warn(
+          `[AUTH-REVOKE] User ${id}: OAuth ${refreshRes.errorCode} (HTTP ${refreshRes.statusCode}); ${describeAuthContext(user, id)}${desc}`,
+        );
         updateAccountSession(id, user.puuid, {
           refreshToken: null,
         });
