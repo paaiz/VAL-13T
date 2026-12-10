@@ -1,5 +1,4 @@
 const {
-  ActivityType,
   ApplicationIntegrationType,
   InteractionContextType,
 } = require("discord.js");
@@ -8,6 +7,7 @@ const Event = require("../structures/Event");
 const { loadWeaponSkins } = require("../structures/valorant/util/Cache");
 const { runDailyStoreNotifications } = require("../structures/valorant/util/Notifier");
 const AnalyticsCommand = require("../prefixCommands/Analytics");
+const PresenceManager = require("../structures/PresenceManager");
 
 module.exports = class extends Event {
   constructor(...args) {
@@ -75,35 +75,8 @@ module.exports = class extends Event {
       }, 5000);
     }
 
-    // Status
-    let number = 0;
-    const updateActivity = () => {
-      const getGuildCount = this.client.guilds.cache.size;
-      const getGuildUsers = this.client.guilds.cache.reduce((a, g) => a + g.memberCount, 0);
-
-      const statusString = [
-        {
-          name: "/help | /store",
-          type: ActivityType.Listening,
-        },
-        {
-          name: `${getGuildCount} Servers & ${getGuildUsers} Users`,
-          type: ActivityType.Watching,
-        },
-      ];
-
-      this.client.user.setPresence({
-        status: "online",
-        activities: [statusString[number]],
-      });
-
-      if (++number >= statusString.length) {
-        number = 0;
-      }
-
-      setTimeout(updateActivity, 1000 * 60 * 1);
-    };
-    updateActivity();
+    // Dynamic Presence Rotation (stored in SQLite, editable via v-activity)
+    PresenceManager.start(this.client);
 
     // Load slash command!
     await this.client.utils.loadSlashCommands().then(() => {

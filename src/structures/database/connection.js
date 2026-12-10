@@ -127,6 +127,14 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_comp_logs_created_at ON component_logs(created_at);
   CREATE INDEX IF NOT EXISTS idx_comp_logs_component_id ON component_logs(component_id);
+
+  CREATE TABLE IF NOT EXISTS bot_activities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL DEFAULT 'Playing',
+    text TEXT NOT NULL,
+    duration_sec INTEGER NOT NULL DEFAULT 60,
+    created_at INTEGER NOT NULL
+  );
 `);
 
 try {

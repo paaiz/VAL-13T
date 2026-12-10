@@ -137,7 +137,7 @@ const getDailyCommandTrend = (days = 7) => {
   }));
 };
 
-const IGNORED_COMPONENT_PREFIXES = ["analytics-", "guild_list_"];
+const IGNORED_COMPONENT_PREFIXES = ["analytics-", "guild_list_", "activity-"];
 
 const COMPONENT_LABELS = {
   "store-switch-btn": "Switch Account (/store)",

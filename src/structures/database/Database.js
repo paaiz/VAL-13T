@@ -6,6 +6,7 @@ const analytics = require("./analytics");
 const storeStats = require("./storeStats");
 const nightmarketStats = require("./nightmarketStats");
 const userSettings = require("./userSettings");
+const presence = require("./presence");
 
 module.exports = {
   ...connection,
@@ -16,4 +17,5 @@ module.exports = {
   ...storeStats,
   ...nightmarketStats,
   ...userSettings,
+  ...presence,
 };
