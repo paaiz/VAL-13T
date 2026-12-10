@@ -11,17 +11,34 @@ const {
 const { genetareNightMarketImage } = require("../../structures/valorant/util/NightmarketDesign");
 const { getUser, getUserAccounts } = require("../../structures/valorant/Valorant");
 const { getNightmarket, buildReloginComponents } = require("../../structures/valorant/util/Shop");
+const {
+  getUserSettings,
+  formatRiotTag,
+  logComponentUsage,
+} = require("../../structures/database/Database");
 
-const buildNightmarketEmbed = (username, avatarUrl, convertedDuration, requesterTag) =>
-  new EmbedBuilder()
+const buildNightmarketEmbed = (
+  username,
+  avatarUrl,
+  convertedDuration,
+  requesterTag,
+  revealedCount = 6,
+) => {
+  const statusLine =
+    revealedCount < 6
+      ? `Click a card below to reveal (**${revealedCount}/6 revealed**) · Ends <t:${convertedDuration}:R>`
+      : `Nightmarket ends <t:${convertedDuration}:R>`;
+
+  return new EmbedBuilder()
     .setColor("Red")
     .setAuthor({
       name: `Nightmarket information for: ${username}`,
       iconURL: avatarUrl,
     })
-    .setDescription(`Nightmarket ends <t:${convertedDuration}:R>`)
+    .setDescription(statusLine)
     .setImage("attachment://nightmarket.png")
     .setFooter({ text: `Requested by: ${requesterTag}` });
+};
 
 const buildNightmarketComponents = (accountsCount, userId) => {
   if (accountsCount <= 1) return [];
@@ -33,6 +50,70 @@ const buildNightmarketComponents = (accountsCount, userId) => {
         .setStyle(ButtonStyle.Success),
     ),
   ];
+};
+
+const TIER_BUTTON_EMOJIS = {
+  Select: "<:select_tier:1580482895968215100>",
+  Deluxe: "<:deluxe_tier:1580482961369858179>",
+  Premium: "<:premium_tier:1580483354711818240>",
+  Exclusive: "<:exclusive_tier:1580483428271390761>",
+  Ultra: "<:ultra_tier:1580483478103916646>",
+};
+
+const buildFlipComponents = (
+  nightmarketStore,
+  revealedMask,
+  accountsCount,
+  userId,
+  expired = false,
+) => {
+  const allRevealed = revealedMask.every(Boolean);
+  if (allRevealed) {
+    return buildNightmarketComponents(accountsCount, userId);
+  }
+
+  const makeCardButton = (idx) => {
+    const skin = nightmarketStore[`skin_${idx + 1}`];
+    const isRevealed = Boolean(revealedMask[idx]);
+    const emoji = TIER_BUTTON_EMOJIS[skin?.tierName] || TIER_BUTTON_EMOJIS.Select;
+
+    return new ButtonBuilder()
+      .setCustomId(`nightmarket-flip:${idx}`)
+      .setEmoji(emoji)
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(expired || isRevealed);
+  };
+
+  const row1 = new ActionRowBuilder().addComponents(
+    makeCardButton(0),
+    makeCardButton(1),
+    makeCardButton(2),
+  );
+  const row2 = new ActionRowBuilder().addComponents(
+    makeCardButton(3),
+    makeCardButton(4),
+    makeCardButton(5),
+  );
+
+  const actionButtons = [
+    new ButtonBuilder()
+      .setCustomId("nightmarket-reveal-all")
+      .setLabel("Show All")
+      .setStyle(ButtonStyle.Primary)
+      .setDisabled(expired),
+  ];
+
+  if (accountsCount > 1) {
+    actionButtons.push(
+      new ButtonBuilder()
+        .setCustomId(`nightmarket-switch-btn:${userId}`)
+        .setLabel("Switch Account")
+        .setStyle(ButtonStyle.Success),
+    );
+  }
+
+  const row3 = new ActionRowBuilder().addComponents(...actionButtons);
+  return [row1, row2, row3];
 };
 
 class NightmarketCommand extends Command {
@@ -50,53 +131,62 @@ class NightmarketCommand extends Command {
   }
 
   async run(interaction) {
+    const settings = getUserSettings(interaction.user.id);
+    await interaction.deferReply(settings.privateMode ? { flags: MessageFlags.Ephemeral } : {});
+
     const embed = new EmbedBuilder().setColor("Red");
 
     try {
       const nightmarketStore = await getNightmarket(interaction.user.id);
-      const image = await genetareNightMarketImage(nightmarketStore);
       const user = getUser(interaction.user.id);
       const accounts = getUserAccounts(interaction.user.id);
+      const displayTag = formatRiotTag(interaction.user.id, user.username);
 
-      const btnDisagree = new ButtonBuilder()
-        .setStyle(ButtonStyle.Primary)
-        .setLabel("Don't show me!")
-        .setCustomId("user-disagree");
-      const btnAgree = new ButtonBuilder()
-        .setStyle(ButtonStyle.Danger)
-        .setLabel("Yes, show me!")
-        .setCustomId("user-agree");
-
-      const confirmationButton = new ActionRowBuilder().addComponents(btnDisagree, btnAgree);
-      const disabledButton = new ActionRowBuilder().addComponents(
-        ButtonBuilder.from(btnDisagree).setDisabled(true),
-        ButtonBuilder.from(btnAgree).setDisabled(true),
+      const revealedMask = [1, 2, 3, 4, 5, 6].map((n) =>
+        Boolean(nightmarketStore[`skin_${n}`]?.isSeen),
       );
 
-      const msg = await interaction.reply({
-        embeds: [
-          embed
-            .setAuthor({
-              name: "Nightmarket Status: AWAITING CONFIRMATION",
-              iconURL: interaction.user.displayAvatarURL(),
-            })
-            .setDescription("Are you sure you want to see your month's Nightmarket?")
-            .setFooter({
-              text: "This will instantly show all of your current Nightmarket weapon skins!",
-            }),
-        ],
-        fetchReply: true,
-        components: [confirmationButton],
-      });
+      const renderPayload = async (expired = false) => {
+        const revealedCount = revealedMask.filter(Boolean).length;
+        const image = await genetareNightMarketImage(nightmarketStore, revealedMask);
+        return {
+          embeds: [
+            buildNightmarketEmbed(
+              displayTag,
+              interaction.user.displayAvatarURL(),
+              nightmarketStore.convertedNightmarketDuration,
+              interaction.user.tag,
+              revealedCount,
+            ),
+          ],
+          files: [image],
+          attachments: [],
+          components: buildFlipComponents(
+            nightmarketStore,
+            revealedMask,
+            accounts.length,
+            interaction.user.id,
+            expired,
+          ),
+        };
+      };
 
-      let handled = false;
+      const msg = await interaction.editReply(await renderPayload(false));
+
+      if (revealedMask.every(Boolean)) return;
+
       const collector = msg.createMessageComponentCollector({
         componentType: ComponentType.Button,
-        time: 60000,
+        time: 180000,
       });
 
       collector.on("collect", async (inter) => {
-        if (interaction.user.id !== inter.user.id) {
+        if (inter.customId.startsWith("nightmarket-switch-btn:")) {
+          collector.stop("switched");
+          return;
+        }
+
+        if (inter.user.id !== interaction.user.id) {
           return inter.reply({
             embeds: [
               new EmbedBuilder()
@@ -111,51 +201,47 @@ class NightmarketCommand extends Command {
           });
         }
 
-        switch (inter.customId) {
-          case "user-disagree":
-            handled = true;
-            await inter.reply({ content: "Okay, I won't show you 😁", flags: MessageFlags.Ephemeral });
-            await msg.edit({ components: [disabledButton] }).catch(() => null);
-            setTimeout(() => msg.delete().catch(() => null), 2000);
-            collector.stop();
-            break;
+        logComponentUsage(inter.customId, "isButton", inter.user.id, inter.guildId);
 
-          case "user-agree":
-            handled = true;
-            const { getUserSettings, formatRiotTag } = require("../../structures/database/Database");
-            const settings = getUserSettings(interaction.user.id);
-            await inter.deferReply(settings.privateMode ? { flags: MessageFlags.Ephemeral } : {});
-            await inter
-              .followUp({
-                embeds: [
-                  buildNightmarketEmbed(
-                    formatRiotTag(interaction.user.id, user.username),
-                    interaction.user.displayAvatarURL(),
-                    nightmarketStore.convertedNightmarketDuration,
-                    interaction.user.tag,
-                  ),
-                ],
-                files: [image],
-                components: buildNightmarketComponents(accounts.length, interaction.user.id),
-              })
-              .catch((err) => console.log(err.message));
+        if (inter.customId === "nightmarket-reveal-all") {
+          for (let i = 0; i < 6; i++) revealedMask[i] = true;
+          await inter.deferUpdate();
+          await inter.editReply(await renderPayload(false));
+          collector.stop("revealed_all");
+          return;
+        }
 
-            await msg.edit({ components: [disabledButton] }).catch(() => null);
-            setTimeout(() => msg.delete().catch(() => null), 2000);
-            collector.stop();
-            break;
+        if (inter.customId.startsWith("nightmarket-flip:")) {
+          const idx = Number.parseInt(inter.customId.split(":")[1], 10);
+          if (Number.isInteger(idx) && idx >= 0 && idx < 6) {
+            revealedMask[idx] = true;
+          }
+          await inter.deferUpdate();
+          await inter.editReply(await renderPayload(false));
+          if (revealedMask.every(Boolean)) {
+            collector.stop("revealed_all");
+          }
         }
       });
 
-      collector.on("end", () => {
-        if (!handled) {
-          msg.edit({ components: [disabledButton] }).catch(() => null);
-        }
+      collector.on("end", (_collected, reason) => {
+        if (reason === "revealed_all" || reason === "switched") return;
+        interaction
+          .editReply({
+            components: buildFlipComponents(
+              nightmarketStore,
+              revealedMask,
+              accounts.length,
+              interaction.user.id,
+              true,
+            ),
+          })
+          .catch(() => null);
       });
     } catch (err) {
       this.client.logger.err(`[VALORANT-NIGHTMARKET] - ${err.message}`);
 
-      return interaction.reply({
+      return interaction.editReply({
         embeds: [
           embed
             .setAuthor({
@@ -165,7 +251,6 @@ class NightmarketCommand extends Command {
             .setDescription(err.message),
         ],
         components: buildReloginComponents(err.message),
-        flags: MessageFlags.Ephemeral,
       });
     }
   }

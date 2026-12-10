@@ -4,166 +4,238 @@ const path = require("path");
 
 GlobalFonts.registerFromPath(
   path.resolve(__dirname, "../../../assets/fonts/Latinotype-EstandarRd-Regular.otf"),
-  "Latino Type Standard"
+  "Latino Type Standard",
 );
 
-// In-memory cache for Night Market background
 let cachedNightmarketBackground = null;
+const imageCache = new Map();
+const MAX_IMAGE_CACHE = 80;
+
 const getNightmarketBackground = async () => {
   if (!cachedNightmarketBackground) {
     cachedNightmarketBackground = await loadImage(
-      path.resolve(__dirname, "../../../assets/images/nightmarket_background.png")
+      path.resolve(__dirname, "../../../assets/images/nightmarket_background.png"),
     );
   }
   return cachedNightmarketBackground;
 };
 
-const genetareNightMarketImage = async (skins) => {
-  const canvas = createCanvas(1627, 410);
-  const ctx = canvas.getContext("2d");
+const loadImageSafe = async (url) => {
+  if (!url) return null;
+  if (imageCache.has(url)) return imageCache.get(url);
+  try {
+    const img = await loadImage(url);
+    if (imageCache.size >= MAX_IMAGE_CACHE) {
+      const oldestKey = imageCache.keys().next().value;
+      imageCache.delete(oldestKey);
+    }
+    imageCache.set(url, img);
+    return img;
+  } catch (_) {
+    return null;
+  }
+};
 
-  ctx.font = '40px "Latino Type Standard"';
-  ctx.fillStyle = "#FFFFFF";
+const CARD_SLOTS = [
+  {
+    key: "skin_1",
+    cell: { x: 0, y: 0, w: 542, h: 205 },
+    box: { x: 3, y: 3, w: 536, h: 199 },
+    weapon: { x: 80, y: 65, w: 392, h: 92 },
+    tier: { x: 110, y: 5, w: 44, h: 44 },
+    name: { x: 30, y: 190 },
+    discountPrice: { x: 446, y: 48 },
+    normalPrice: { x: 290, y: 48 },
+    discountPercent: { x: 37, y: 40, maxW: 50 },
+  },
+  {
+    key: "skin_2",
+    cell: { x: 542, y: 0, w: 543, h: 205 },
+    box: { x: 545, y: 3, w: 537, h: 199 },
+    weapon: { x: 590, y: 65, w: 392, h: 92 },
+    tier: { x: 650, y: 5, w: 44, h: 44 },
+    name: { x: 570, y: 190 },
+    discountPrice: { x: 988, y: 48 },
+    normalPrice: { x: 820, y: 48 },
+    discountPercent: { x: 576, y: 40, maxW: 55 },
+  },
+  {
+    key: "skin_3",
+    cell: { x: 1085, y: 0, w: 542, h: 205 },
+    box: { x: 1088, y: 3, w: 536, h: 199 },
+    weapon: { x: 1170, y: 65, w: 392, h: 92 },
+    tier: { x: 1200, y: 5, w: 44, h: 44 },
+    name: { x: 1115, y: 190 },
+    discountPrice: { x: 1525, y: 48 },
+    normalPrice: { x: 1370, y: 48 },
+    discountPercent: { x: 1115, y: 40, maxW: 55 },
+  },
+  {
+    key: "skin_4",
+    cell: { x: 0, y: 205, w: 542, h: 205 },
+    box: { x: 3, y: 208, w: 536, h: 199 },
+    weapon: { x: 80, y: 280, w: 392, h: 92 },
+    tier: { x: 110, y: 207, w: 44, h: 44 },
+    name: { x: 30, y: 395 },
+    discountPrice: { x: 446, y: 248 },
+    normalPrice: { x: 290, y: 248 },
+    discountPercent: { x: 37, y: 244, maxW: 55 },
+  },
+  {
+    key: "skin_5",
+    cell: { x: 542, y: 205, w: 543, h: 205 },
+    box: { x: 545, y: 208, w: 537, h: 199 },
+    weapon: { x: 590, y: 280, w: 392, h: 92 },
+    tier: { x: 650, y: 207, w: 44, h: 44 },
+    name: { x: 570, y: 395 },
+    discountPrice: { x: 988, y: 248 },
+    normalPrice: { x: 820, y: 248 },
+    discountPercent: { x: 576, y: 243, maxW: 55 },
+  },
+  {
+    key: "skin_6",
+    cell: { x: 1085, y: 205, w: 542, h: 205 },
+    box: { x: 1088, y: 208, w: 536, h: 199 },
+    weapon: { x: 1170, y: 280, w: 392, h: 92 },
+    tier: { x: 1200, y: 207, w: 44, h: 44 },
+    name: { x: 1115, y: 395 },
+    discountPrice: { x: 1525, y: 248 },
+    normalPrice: { x: 1370, y: 248 },
+    discountPercent: { x: 1115, y: 243, maxW: 55 },
+  },
+];
 
-  const background = await getNightmarketBackground();
-  ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+const drawRoundedRect = (ctx, x, y, w, h, r) => {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+};
 
-  // Load all weapon images and tier images in parallel
-  const [
-    skin1WeaponImg,
-    skin2WeaponImg,
-    skin3WeaponImg,
-    skin4WeaponImg,
-    skin5WeaponImg,
-    skin6WeaponImg,
-    skin1TierImg,
-    skin2TierImg,
-    skin3TierImg,
-    skin4TierImg,
-    skin5TierImg,
-    skin6TierImg,
-  ] = await Promise.all([
-    loadImage(skins["skin_1"].image),
-    loadImage(skins["skin_2"].image),
-    loadImage(skins["skin_3"].image),
-    loadImage(skins["skin_4"].image),
-    loadImage(skins["skin_5"].image),
-    loadImage(skins["skin_6"].image),
-    loadImage(skins["skin_1"].tier),
-    loadImage(skins["skin_2"].tier),
-    loadImage(skins["skin_3"].tier),
-    loadImage(skins["skin_4"].tier),
-    loadImage(skins["skin_5"].tier),
-    loadImage(skins["skin_6"].tier),
-  ]);
+const TIER_BORDER_COLORS = {
+  Select: "#5A9FE2",
+  Deluxe: "#009587",
+  Premium: "#D1548D",
+  Exclusive: "#F5955B",
+  Ultra: "#FAD663",
+};
 
-  // * WEAPON SKIN NAME 1-6
-  const skin1WeaponText = skins["skin_1"].name;
-  const skin2WeaponText = skins["skin_2"].name;
-  const skin3WeaponText = skins["skin_3"].name;
-  const skin4WeaponText = skins["skin_4"].name;
-  const skin5WeaponText = skins["skin_5"].name;
-  const skin6WeaponText = skins["skin_6"].name;
+const drawSealedCard = (ctx, slot, _cardNumber, skin, tierImg) => {
+  const { x, y, w, h } = slot.cell;
+  const accent = TIER_BORDER_COLORS[skin.tierName] || skin.tierColor || "#5A9FE2";
+  const strokeW = 4;
+  const radius = 45;
 
-  // * NORMAL PRICE SKIN 1-6
-  const skin1NormalPriceText = String(skins["skin_1"].normalPrice);
-  const skin2NormalPriceText = String(skins["skin_2"].normalPrice);
-  const skin3NormalPriceText = String(skins["skin_3"].normalPrice);
-  const skin4NormalPriceText = String(skins["skin_4"].normalPrice);
-  const skin5NormalPriceText = String(skins["skin_5"].normalPrice);
-  const skin6NormalPriceText = String(skins["skin_6"].normalPrice);
+  ctx.save();
 
-  // * DISCOUNT PERCENT SKIN 1-6
-  const skin1DiscountPercent = skins["skin_1"].discountPercent + "%";
-  const skin2DiscountPercent = skins["skin_2"].discountPercent + "%";
-  const skin3DiscountPercent = skins["skin_3"].discountPercent + "%";
-  const skin4DiscountPercent = skins["skin_4"].discountPercent + "%";
-  const skin5DiscountPercent = skins["skin_5"].discountPercent + "%";
-  const skin6DiscountPercent = skins["skin_6"].discountPercent + "%";
+  // Solid #282828 fill matching nightmarket_background.png exactly
+  drawRoundedRect(ctx, x, y, w, h, radius);
+  ctx.fillStyle = "#282828";
+  ctx.fill();
 
-  // * DISCOUNT PRICE SKIN 1-6
-  const skin1DiscountPrice = String(skins["skin_1"].discountPrice);
-  const skin2DiscountPrice = String(skins["skin_2"].discountPrice);
-  const skin3DiscountPrice = String(skins["skin_3"].discountPrice);
-  const skin4DiscountPrice = String(skins["skin_4"].discountPrice);
-  const skin5DiscountPrice = String(skins["skin_5"].discountPrice);
-  const skin6DiscountPrice = String(skins["skin_6"].discountPrice);
+  // Centered 124x124 official tier icon
+  if (tierImg) {
+    const iconSize = 124;
+    ctx.drawImage(
+      tierImg,
+      Math.round(x + (w - iconSize) / 2),
+      Math.round(y + (h - iconSize) / 2),
+      iconSize,
+      iconSize,
+    );
+  }
 
-  // * PLACEMENT FOR SKIN 1 (KIRI)
-  ctx.drawImage(skin1WeaponImg, 80, 65, 392, 92);
-  ctx.drawImage(skin1TierImg, 110, 5, 44, 44);
-  ctx.fillText(trimString(skin1WeaponText), 30, 190);
+  // 4px inside tier-colored border matching Figma spec (zero bleed)
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = strokeW;
+  drawRoundedRect(
+    ctx,
+    x + strokeW / 2,
+    y + strokeW / 2,
+    w - strokeW,
+    h - strokeW,
+    radius - strokeW / 2,
+  );
+  ctx.stroke();
 
-  ctx.fillText(skin1DiscountPrice, 446, 48);
-  ctx.fillText(skin1NormalPriceText, 290, 48);
-  ctx.fillText(skin1DiscountPercent, 37, 40, 50);
-
-  // * PLACEMENT FOR SKIN 2 (KIRI BAWAH)
-  ctx.drawImage(skin2WeaponImg, 80, 280, 392, 92);
-  ctx.drawImage(skin2TierImg, 110, 207, 44, 44);
-  ctx.fillText(trimString(skin2WeaponText), 30, 395);
-
-  ctx.fillText(skin2DiscountPrice, 446, 248);
-  ctx.fillText(skin2NormalPriceText, 290, 248);
-
-  ctx.fillText(skin2DiscountPercent, 37, 244, 55);
-
-  // * PLACEMENT FOR SKIN 3 (TENGAH)
-  ctx.drawImage(skin3WeaponImg, 590, 65, 392, 92);
-  ctx.drawImage(skin3TierImg, 650, 5, 44, 44);
-  ctx.fillText(trimString(skin3WeaponText), 570, 190);
-
-  ctx.fillText(skin3DiscountPrice, 988, 48);
-  ctx.fillText(skin3NormalPriceText, 820, 48);
-
-  ctx.fillText(skin3DiscountPercent, 576, 40, 55);
-
-  // * PLACEMENT FOR SKIN 4 (TENGAH BAWAH)
-  ctx.drawImage(skin4WeaponImg, 590, 280, 392, 92);
-  ctx.drawImage(skin4TierImg, 650, 207, 44, 44);
-  ctx.fillText(trimString(skin4WeaponText), 570, 395);
-
-  ctx.fillText(skin4DiscountPrice, 988, 248);
-  ctx.fillText(skin4NormalPriceText, 820, 248);
-
-  ctx.fillText(skin4DiscountPercent, 576, 243, 55);
-
-  // * PLACEMENT FOR SKIN 5 (KANAN)
-  ctx.drawImage(skin5WeaponImg, 1170, 65, 392, 92);
-  ctx.drawImage(skin5TierImg, 1200, 5, 44, 44);
-
-  ctx.fillText(trimString(skin5WeaponText), 1115, 190);
-
-  ctx.fillText(skin5DiscountPrice, 1525, 48);
-  ctx.fillText(skin5NormalPriceText, 1370, 48);
-
-  ctx.fillText(skin5DiscountPercent, 1115, 40, 55);
-
-  // * PLACEMENT FOR SKIN 6 (KANAN BAWAH)
-  ctx.drawImage(skin6WeaponImg, 1170, 280, 392, 92);
-  ctx.drawImage(skin6TierImg, 1200, 207, 44, 44);
-
-  ctx.fillText(trimString(skin6WeaponText), 1115, 395);
-
-  ctx.fillText(skin6DiscountPrice, 1525, 248);
-  ctx.fillText(skin6NormalPriceText, 1370, 248);
-
-  ctx.fillText(skin6DiscountPercent, 1115, 243, 55);
-
-  const attachment = new AttachmentBuilder(canvas.toBuffer("image/png"), {
-    name: "nightmarket.png",
-  });
-
-  return attachment;
+  ctx.restore();
 };
 
 const trimString = (text, maxLength = 24) => {
   if (text.length > maxLength) {
-    text = text.slice(0, maxLength);
-    text = text + "...";
+    return text.slice(0, maxLength) + "...";
   }
-
   return text;
+};
+
+const genetareNightMarketImage = async (skins, revealedMask = null) => {
+  const canvas = createCanvas(1627, 410);
+  const ctx = canvas.getContext("2d");
+
+  const background = await getNightmarketBackground();
+
+  const revealFlags =
+    Array.isArray(revealedMask) && revealedMask.length === 6
+      ? revealedMask
+      : [true, true, true, true, true, true];
+
+  const [weaponImgs, tierImgs] = await Promise.all([
+    Promise.all(
+      CARD_SLOTS.map((slot, idx) =>
+        revealFlags[idx] && skins[slot.key] ? loadImageSafe(skins[slot.key].image) : null,
+      ),
+    ),
+    Promise.all(
+      CARD_SLOTS.map((slot) => (skins[slot.key] ? loadImageSafe(skins[slot.key].tier) : null)),
+    ),
+  ]);
+
+  CARD_SLOTS.forEach((slot, idx) => {
+    const skin = skins[slot.key];
+    if (!skin) return;
+
+    if (!revealFlags[idx]) {
+      drawSealedCard(ctx, slot, idx + 1, skin, tierImgs[idx]);
+      return;
+    }
+
+    // Draw only this slot's slice of nightmarket_background.png so sealed slots stay 100% clean
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(slot.cell.x, slot.cell.y, slot.cell.w, slot.cell.h);
+    ctx.clip();
+    ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+
+    ctx.font = '40px "Latino Type Standard"';
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    if (weaponImgs[idx]) {
+      ctx.drawImage(weaponImgs[idx], slot.weapon.x, slot.weapon.y, slot.weapon.w, slot.weapon.h);
+    }
+    if (tierImgs[idx]) {
+      ctx.drawImage(tierImgs[idx], slot.tier.x, slot.tier.y, slot.tier.w, slot.tier.h);
+    }
+
+    ctx.fillText(trimString(skin.name), slot.name.x, slot.name.y);
+    ctx.fillText(String(skin.discountPrice), slot.discountPrice.x, slot.discountPrice.y);
+    ctx.fillText(String(skin.normalPrice), slot.normalPrice.x, slot.normalPrice.y);
+    ctx.fillText(
+      `${skin.discountPercent}%`,
+      slot.discountPercent.x,
+      slot.discountPercent.y,
+      slot.discountPercent.maxW,
+    );
+    ctx.restore();
+  });
+
+  return new AttachmentBuilder(canvas.toBuffer("image/png"), {
+    name: "nightmarket.png",
+  });
 };
 
 module.exports = { genetareNightMarketImage };
