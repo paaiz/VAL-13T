@@ -4,6 +4,7 @@ const wishlist = require("./wishlist");
 const settings = require("./settings");
 const analytics = require("./analytics");
 const storeStats = require("./storeStats");
+const nightmarketStats = require("./nightmarketStats");
 const userSettings = require("./userSettings");
 
 module.exports = {
@@ -13,5 +14,6 @@ module.exports = {
   ...settings,
   ...analytics,
   ...storeStats,
+  ...nightmarketStats,
   ...userSettings,
 };

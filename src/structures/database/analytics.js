@@ -142,6 +142,8 @@ const IGNORED_COMPONENT_PREFIXES = ["analytics-", "guild_list_"];
 const COMPONENT_LABELS = {
   "store-switch-btn": "Switch Account (/store)",
   "nightmarket-switch-btn": "Switch Account (/nightmarket)",
+  "nightmarket-flip": "Flip Card (/nightmarket)",
+  "nightmarket-reveal-all": "Show All (/nightmarket)",
   "balances-switch-btn": "Switch Account (/balances)",
   "wishlist-switch-btn": "Switch Account (/wishlist)",
   "notif-switch-btn": "Switch Account (/notification)",
@@ -158,6 +160,9 @@ const COMPONENT_LABELS = {
   "store-chance-btn": "Controls (/store-chance)",
   "store-chance-tf": "Timeframe (/store-chance)",
   "store-chance-search": "Search Skin (/store-chance)",
+  "nightmarket-chance-btn": "Controls (/nightmarket-chance)",
+  "nightmarket-chance-tf": "Timeframe (/nightmarket-chance)",
+  "nightmarket-chance-search": "Search Skin (/nightmarket-chance)",
   "settings-btn": "Toggle Setting (/settings)",
   "settings-currency": "Default Currency (/settings)",
   "help-menu": "Category Menu (/help)",

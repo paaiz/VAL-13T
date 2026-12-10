@@ -291,7 +291,15 @@ function generateLineAreaChart({ title, subtitle, labels = [], series = [] }) {
 function generateStoreChanceBarChart(
   skins = [],
   totalScans = 0,
-  { title = "", tfLabel = "All Time", mode = "desc", page = 1, totalPages = 1 } = {},
+  {
+    title = "",
+    tfLabel = "All Time",
+    mode = "desc",
+    page = 1,
+    totalPages = 1,
+    sourceLabel = "daily stores",
+    fileName = "store-chance.png",
+  } = {},
 ) {
   const isRarest = mode === "asc";
   const fontFamily = '"Latino Type Standard", sans-serif';
@@ -385,8 +393,8 @@ function generateStoreChanceBarChart(
             display: true,
             text:
               totalScans > 0
-                ? `Observed across ${totalScans.toLocaleString("en-US")} daily stores  •  Page ${page}/${totalPages}`
-                : "Waiting for daily store scans to be collected",
+                ? `Observed across ${totalScans.toLocaleString("en-US")} ${sourceLabel}  •  Page ${page}/${totalPages}`
+                : `Waiting for ${sourceLabel} scans to be collected`,
             align: "start",
             color: "#b5bac1",
             font: { size: 24, weight: "500", family: fontFamily },
@@ -420,7 +428,7 @@ function generateStoreChanceBarChart(
     },
     [barValueLabelsPlugin],
     dynamicHeight,
-    "store-chance.png",
+    fileName,
   );
 }
 

@@ -87,6 +87,27 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_store_app_scanned_at ON store_appearances(scanned_at);
   CREATE INDEX IF NOT EXISTS idx_store_app_skin_uuid ON store_appearances(skin_uuid);
 
+  CREATE TABLE IF NOT EXISTS nightmarket_scans (
+    cycle_id TEXT NOT NULL,
+    account_hash TEXT NOT NULL,
+    scanned_at INTEGER NOT NULL,
+    PRIMARY KEY (cycle_id, account_hash)
+  );
+
+  CREATE TABLE IF NOT EXISTS nightmarket_appearances (
+    cycle_id TEXT NOT NULL,
+    account_hash TEXT NOT NULL,
+    skin_uuid TEXT NOT NULL,
+    skin_name TEXT NOT NULL,
+    discount_percent INTEGER NOT NULL DEFAULT 0,
+    scanned_at INTEGER NOT NULL,
+    PRIMARY KEY (cycle_id, account_hash, skin_uuid)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_nm_scans_scanned_at ON nightmarket_scans(scanned_at);
+  CREATE INDEX IF NOT EXISTS idx_nm_app_cycle_id ON nightmarket_appearances(cycle_id);
+  CREATE INDEX IF NOT EXISTS idx_nm_app_skin_uuid ON nightmarket_appearances(skin_uuid);
+
   CREATE TABLE IF NOT EXISTS user_settings (
     user_id TEXT PRIMARY KEY,
     default_currency TEXT DEFAULT 'USD',

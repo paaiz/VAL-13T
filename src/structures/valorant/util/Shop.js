@@ -16,6 +16,7 @@ const {
   getFallbackAccounts,
   updateAccountSession,
   recordStoreAppearance,
+  recordNightmarketAppearance,
 } = require("../../database/Database");
 const { loadWeaponSkins, getCachedSkins } = require("./Cache");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
@@ -616,6 +617,8 @@ const getNightmarket = async (id) => {
   const skins = {};
   let number = 1;
 
+  const trackedNightmarketSkins = [];
+
   for (const data of skinOffers) {
     const weaponsData = data["Offer"];
     const offerId = weaponsData["OfferID"];
@@ -624,18 +627,44 @@ const getNightmarket = async (id) => {
       name: "Unknown Skin",
       icon: "https://media.valorant-api.com/weaponskins/4d786f93-4227-f3b9-71c3-76821d33737c/displayicon.png",
       tier: "12683d76-48d7-84a3-4e09-6985794f0445",
+      video: null,
+      videos: [],
     };
+    const tierMeta = skinTier.data.find((t) => t.uuid === skinInfo.tier);
+
+    trackedNightmarketSkins.push({
+      uuid: offerId,
+      name: skinInfo.name,
+      discountPercent: data["DiscountPercent"],
+    });
 
     skins[`skin_${number++}`] = {
       uuid: offerId,
       name: skinInfo.name,
       image: skinInfo.icon,
       tier: getTierIMG(skinInfo.tier),
+      tierUuid: skinInfo.tier,
+      tierName: tierMeta?.devName || "Select",
+      tierColor: tierMeta?.highlightColor ? `#${tierMeta.highlightColor.slice(0, 6)}` : "#5a9fe2",
+      isSeen: Boolean(data["IsSeen"]),
+      video: skinInfo.video || null,
+      videos: skinInfo.videos || [],
       normalPrice: weaponsData["Cost"][VP_UUID],
       discountPercent: data["DiscountPercent"],
       discountPrice: data["DiscountCosts"][VP_UUID].valueOf(),
     };
   }
+
+  try {
+    const activeUser = getUser(id);
+    if (activeUser?.puuid && trackedNightmarketSkins.length > 0) {
+      recordNightmarketAppearance(
+        activeUser.puuid,
+        convertedNightmarketDuration,
+        trackedNightmarketSkins,
+      );
+    }
+  } catch (_) {}
 
   return { ...skins, convertedNightmarketDuration };
 };
