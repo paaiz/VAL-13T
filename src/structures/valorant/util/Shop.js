@@ -10,6 +10,7 @@ const {
   reauthorizeUser,
   checkAccountStatus,
   getRiotVersionData,
+  getShard,
 } = require("../Valorant");
 const {
   getAccountByPuuid,
@@ -172,7 +173,7 @@ const requestWithReauth = async (id, requestFn, puuid = null) => {
  */
 const getBalances = async (id) => {
   const req = await requestWithReauth(id, (user, headers) =>
-    axios.get(`https://pd.${user.region}.a.pvp.net/store/v1/wallet/${user.puuid}`, {
+    axios.get(`https://pd.${getShard(user.region)}.a.pvp.net/store/v1/wallet/${user.puuid}`, {
       headers,
     }),
   );
@@ -196,7 +197,7 @@ const getDailyStore = async (id, puuid = null) => {
     (user, headers) => {
       resolvedPuuid = user.puuid;
       return axios.post(
-        `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
+        `https://pd.${getShard(user.region)}.a.pvp.net/store/v3/storefront/${user.puuid}`,
         {},
         { headers },
       );
@@ -308,7 +309,7 @@ const getFeaturedBundles = async (id, fallbackUsername = "Valorant Player") => {
     if (callerUser) {
       response = await requestWithReauth(id, (user, headers) =>
         axios.post(
-          `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
+          `https://pd.${getShard(user.region)}.a.pvp.net/store/v3/storefront/${user.puuid}`,
           {},
           { headers },
         ),
@@ -325,7 +326,7 @@ const getFeaturedBundles = async (id, fallbackUsername = "Valorant Player") => {
           acc.userId,
           (user, headers) =>
             axios.post(
-              `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
+              `https://pd.${getShard(user.region)}.a.pvp.net/store/v3/storefront/${user.puuid}`,
               {},
               { headers },
             ),
@@ -547,7 +548,7 @@ const resolveAccessoryItem = async (itemTypeId, itemId) => {
 const getAccessoryStore = async (id) => {
   const response = await requestWithReauth(id, (user, headers) =>
     axios.post(
-      `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
+      `https://pd.${getShard(user.region)}.a.pvp.net/store/v3/storefront/${user.puuid}`,
       {},
       { headers },
     ),
@@ -591,7 +592,7 @@ const getAccessoryStore = async (id) => {
 const getNightmarket = async (id) => {
   const response = await requestWithReauth(id, (user, headers) =>
     axios.post(
-      `https://pd.${user.region}.a.pvp.net/store/v3/storefront/${user.puuid}`,
+      `https://pd.${getShard(user.region)}.a.pvp.net/store/v3/storefront/${user.puuid}`,
       {},
       { headers },
     ),

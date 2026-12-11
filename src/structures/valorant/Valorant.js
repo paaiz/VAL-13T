@@ -381,6 +381,12 @@ const fetchPas = async (accessToken, idToken) => {
   });
 };
 
+const getShard = (region) => {
+  const r = String(region || "na").trim().toLowerCase();
+  if (r === "latam" || r === "br") return "na";
+  return r;
+};
+
 const getIngameUsername = async (accessToken, region, puuid, headers) => {
   try {
     const res = await axios({
@@ -400,7 +406,7 @@ const getIngameUsername = async (accessToken, region, puuid, headers) => {
 
   try {
     const nameRes = await axios({
-      url: `https://pd.${region}.a.pvp.net/name-service/v2/players`,
+      url: `https://pd.${getShard(region)}.a.pvp.net/name-service/v2/players`,
       method: "PUT",
       timeout: AUTH_REQUEST_TIMEOUT_MS,
       headers: {
@@ -721,6 +727,7 @@ module.exports = {
   reauthorizeUser,
   checkAccountStatus,
   getRiotVersionData,
+  getShard,
   getValorantUser,
   getUser,
   getUserAccounts,
